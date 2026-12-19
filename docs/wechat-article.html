@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>当 AI 开始真正「动手」：聊聊 MUA（Machine Use Agent）</title>
+</head>
+<body style="margin:0;padding:0;background:#ffffff;">
+<article style="max-width:680px;margin:0 auto;padding:32px 20px 64px;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;font-size:16px;line-height:1.85;color:#2b2b2b;letter-spacing:0.3px;">
+
+<h1 style="font-size:24px;line-height:1.4;font-weight:800;color:#111;margin:0 0 12px;">当 AI 开始真正「动手」：聊聊 MUA（Machine Use Agent）</h1>
+<p style="margin:0 0 28px;padding:12px 16px;background:#f5f7fa;border-left:4px solid #2f6fed;color:#555;font-size:15px;">大模型已经不满足于聊天。CUA 让它可以看屏幕、点网页；但真实世界里的机器，远不止一个浏览器。</p>
+
+<p>最近圈子里讨论 Computer Use Agent（CUA）的人越来越多：让模型看着截图，移动鼠标、敲键盘、填表单。看起来很酷，但真正落地的时候，问题马上来了——</p>
+<ul style="padding-left:22px;margin:14px 0;">
+<li>公司的 ERP 是桌面客户端，不是网页；</li>
+<li>测试机是台安卓手机，要连着 ADB；</li>
+<li>实验室那台设备只有一个老旧的工控界面；</li>
+<li>机器人更不用说，人家跑的是 ROS2。</li>
+</ul>
+<p><strong style="color:#111;">如果每个场景都要重新写一套 Agent，那这件事就没法规模化。</strong></p>
+<p>所以我最近动手设计并开源了一个新概念：<strong style="color:#111;">MUA（Machine Use Agent，机器操作代理）</strong>。它想把「让 AI 操作机器」这件事，抽象成一个统一、可插拔、而且安全可控的闭环。</p>
+<p style="margin:18px 0 30px;padding:14px 16px;background:#f0f6ff;border-radius:8px;">开源地址：<a href="https://github.com/eust-w/machine-use-agent" style="color:#2f6fed;font-weight:700;text-decoration:none;">https://github.com/eust-w/machine-use-agent</a></p>
+
+<h2 style="font-size:19px;font-weight:800;color:#111;margin:36px 0 14px;padding-left:12px;border-left:4px solid #2f6fed;">01 一句话说清 MUA 是什么</h2>
+<p><strong style="color:#111;">MUA = 感知 + 决策 + 执行 + 校验 + 安全闸门，运行在任何机器接口之上。</strong></p>
+<p>它和 CUA 最大的区别是「机器的定义更宽」：</p>
+<table style="width:100%;border-collapse:collapse;font-size:14px;margin:16px 0 20px;">
+<thead><tr style="background:#f2f5fa;">
+<th style="border:1px solid #dfe4ec;padding:8px 10px;text-align:left;">对比项</th>
+<th style="border:1px solid #dfe4ec;padding:8px 10px;text-align:left;">传统 RPA</th>
+<th style="border:1px solid #dfe4ec;padding:8px 10px;text-align:left;">CUA</th>
+<th style="border:1px solid #dfe4ec;padding:8px 10px;text-align:left;">MUA</th>
+</tr></thead>
+<tbody>
+<tr><td style="border:1px solid #dfe4ec;padding:8px 10px;">操作对象</td><td style="border:1px solid #dfe4ec;padding:8px 10px;">固定流程软件</td><td style="border:1px solid #dfe4ec;padding:8px 10px;">浏览器 / 桌面</td><td style="border:1px solid #dfe4ec;padding:8px 10px;">电脑 / 手机 / 机器人 / 任意设备</td></tr>
+<tr><td style="border:1px solid #dfe4ec;padding:8px 10px;">决策方式</td><td style="border:1px solid #dfe4ec;padding:8px 10px;">预设脚本</td><td style="border:1px solid #dfe4ec;padding:8px 10px;">LLM + 视觉</td><td style="border:1px solid #dfe4ec;padding:8px 10px;">LLM + 视觉 + 结构化界面</td></tr>
+<tr><td style="border:1px solid #dfe4ec;padding:8px 10px;">抗界面变化</td><td style="border:1px solid #dfe4ec;padding:8px 10px;">差</td><td style="border:1px solid #dfe4ec;padding:8px 10px;">较强</td><td style="border:1px solid #dfe4ec;padding:8px 10px;">强（校验 + 重规划）</td></tr>
+<tr><td style="border:1px solid #dfe4ec;padding:8px 10px;">安全控制</td><td style="border:1px solid #dfe4ec;padding:8px 10px;">依赖流程</td><td style="border:1px solid #dfe4ec;padding:8px 10px;">多数缺失</td><td style="border:1px solid #dfe4ec;padding:8px 10px;">内置闸门 + 人工确认 + 审计</td></tr>
+</tbody>
+</table>
+<p>CUA 解决的是「模型怎么看网页」，MUA 想解决的是「模型怎么安全地操作任何能操作的机器」。</p>
+
+<h2 style="font-size:19px;font-weight:800;color:#111;margin:36px 0 14px;padding-left:12px;border-left:4px solid #2f6fed;">02 核心闭环：五步走</h2>
+<p>MUA 的主循环非常朴素：</p>
+<pre style="background:#1e2430;color:#e6edf7;padding:14px 16px;border-radius:8px;font-size:13px;line-height:1.7;overflow-x:auto;"><code>Observe → Plan → Guard → Execute → Verify ─┐
+   ↑                                        │
+   └────────────────────────────────────────┘</code></pre>
+<ol style="padding-left:22px;margin:14px 0;">
+<li><strong style="color:#111;">Observe（感知）</strong><br>把当前机器状态压缩成模型能读的 <code style="background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:14px;">Observation</code>：截图 + 可访问性树/DOM + 文本摘要 + 可交互元素列表。</li>
+<li><strong style="color:#111;">Plan（规划）</strong><br>LLM 每一步只输出<strong>一个</strong>结构化的 <code style="background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:14px;">Action</code>，而不是一大段自然语言：</li>
+</ol>
+<pre style="background:#1e2430;color:#e6edf7;padding:14px 16px;border-radius:8px;font-size:13px;line-height:1.7;overflow-x:auto;"><code>{
+  "type": "click",
+  "target": {"element_id": "e12"},
+  "expected": "打开设置面板",
+  "reason": "进入设置页",
+  "risk": "low"
+}</code></pre>
+<ol start="3" style="padding-left:22px;margin:14px 0;">
+<li><strong style="color:#111;">Guard（安全闸门）</strong><br>每个动作执行前必须过 <code style="background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:14px;">SafetyGate</code>：允许、需要人工确认、或直接拒绝。</li>
+<li><strong style="color:#111;">Execute（执行）</strong><br>由后端把动作落到真实机器：桌面用 PyAutoGUI / 系统 AX，网页用 Playwright，手机用 ADB，机器人用 ROS2。</li>
+<li><strong style="color:#111;">Verify（校验）</strong><br>下一步的观测对照上一步的 <code style="background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:14px;">expected</code>：对了就继续，不对就重规划。<strong>不盲目重试</strong>，这是 Agent 和「傻瓜脚本」的分水岭。</li>
+</ol>
+
+<h2 style="font-size:19px;font-weight:800;color:#111;margin:36px 0 14px;padding-left:12px;border-left:4px solid #2f6fed;">03 为什么安全必须是「架构」而不是「提示词」</h2>
+<p>做 Agent 最怕的一件事：模型嘴上答应「好的我不会乱来」，转头就把你的文件删了，或者把密码发到了某个页面。</p>
+<p>所以在 MUA 里，安全不靠模型自觉，而是一道<strong style="color:#111;">执行前的强制关卡</strong>：</p>
+<ul style="padding-left:22px;margin:14px 0;">
+<li><strong style="color:#111;">Shell 默认禁用</strong>；即使开启，<code style="background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:14px;">rm -rf</code>、<code style="background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:14px;">mkfs</code>、<code style="background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:14px;">curl ... | sh</code> 这类危险模式直接拒绝，普通命令也要人工确认；</li>
+<li><strong style="color:#111;">URL 只允许 http/https</strong>，支持域名白名单/黑名单，拦掉 <code style="background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:14px;">javascript:</code>、<code style="background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:14px;">file:</code> 等；</li>
+<li><strong style="color:#111;">敏感操作强制确认</strong>：输入内容或目标标签里出现「密码、支付、转账、删除、发布、发送」等关键词，必须人工点头；</li>
+<li><strong style="color:#111;">Fail-closed</strong>：没有配置确认回调时，默认拒绝，而不是默认放行；</li>
+<li><strong style="color:#111;">全量审计</strong>：每个动作、安全判定、执行结果写入 JSONL 日志，可以完整回放。</li>
+</ul>
+<p style="margin:16px 0;padding:12px 16px;background:#fff8ec;border-left:4px solid #f0a020;color:#5a4a2a;">一个关键设计原则是：<strong>Planner 永远无法绕过 GuardedExecutor。</strong> <code style="background:#f6ead2;padding:1px 5px;border-radius:4px;font-size:14px;">risk</code> 字段由模型自报，但安全闸门从不信任它，而是独立判断动作本身。</p>
+<p>安全不是提示词工程，是架构问题。</p>
+
+<h2 style="font-size:19px;font-weight:800;color:#111;margin:36px 0 14px;padding-left:12px;border-left:4px solid #2f6fed;">04 已开源的骨架长什么样</h2>
+<p>仓库不重，核心代码几百行，但把架子搭齐了：</p>
+<pre style="background:#1e2430;color:#e6edf7;padding:14px 16px;border-radius:8px;font-size:13px;line-height:1.7;overflow-x:auto;"><code>mua/
+├── schema.py       # Action / Observation / StepRecord / TaskRun
+├── perception.py   # 感知层接口 + 模拟感知
+├── planner.py      # 规划层：Scripted / LLM（OpenAI 兼容）
+├── safety.py       # SafetyPolicy / SafetyGate
+├── executor.py     # GuardedExecutor / DryRun / AuditLogger
+├── loop.py         # 主循环
+├── backends.py     # 可选 PyAutoGUI 桌面后端
+└── demo.py         # 离线演示</code></pre>
+<p>克隆下来不用装任何重依赖就能跑：</p>
+<pre style="background:#1e2430;color:#e6edf7;padding:14px 16px;border-radius:8px;font-size:13px;line-height:1.7;overflow-x:auto;"><code>git clone https://github.com/eust-w/machine-use-agent.git
+cd machine-use-agent
+python3 -m mua.demo
+python3 -m pytest -q</code></pre>
+<p>Demo 会演示两件事：一个正常任务从打开页面到总结完成；以及一批「危险动作」如何被安全闸门一一拦下——危险 shell、<code style="background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:14px;">javascript:</code> 链接、输入密码，全部过不去。</p>
+<p>LLM 规划器兼容任何 OpenAI 风格接口，DeepSeek、Qwen、GPT 都能直接接：</p>
+<pre style="background:#1e2430;color:#e6edf7;padding:14px 16px;border-radius:8px;font-size:13px;line-height:1.7;overflow-x:auto;"><code>os.environ["MUA_LLM_BASE_URL"] = "https://api.deepseek.com/v1"
+os.environ["MUA_LLM_API_KEY"] = "sk-..."
+os.environ["MUA_MODEL"] = "deepseek-chat"
+
+loop = AgentLoop(
+    perception=...,
+    planner=LLMPlanner(),
+    executor=GuardedExecutor(..., SafetyGate()),
+)
+run = loop.run("打开官网，找到招聘页面并总结岗位")</code></pre>
+
+<h2 style="font-size:19px;font-weight:800;color:#111;margin:36px 0 14px;padding-left:12px;border-left:4px solid #2f6fed;">05 我对 MUA 的三点判断</h2>
+<p><strong style="color:#111;">第一，Agent 的竞争力在闭环，不在模型。</strong><br>同一个模型，给不给它校验、失败预算、安全闸门，落地效果天差地别。工程结构决定了它能不能从 Demo 走向生产。</p>
+<p><strong style="color:#111;">第二，「统一动作空间」比「更多后端」更重要。</strong><br>当感知、规划、执行三层解耦，新增一个后端只是实现一个 <code style="background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:14px;">Protocol</code>。今天是桌面和网页，明天是手机和机器人，上层完全不用改。</p>
+<p><strong style="color:#111;">第三，安全会成为 Agent 产品的准入证。</strong><br>能操作机器的 Agent，意味着能造成真实世界的后果。没有人工确认、没有审计、没有白名单的 Agent，没人敢把它放进生产环境。</p>
+
+<h2 style="font-size:19px;font-weight:800;color:#111;margin:36px 0 14px;padding-left:12px;border-left:4px solid #2f6fed;">06 接下来</h2>
+<p>这个仓库目前是最小可运行骨架，后续会补：</p>
+<ul style="padding-left:22px;margin:14px 0;">
+<li>Playwright 感知/执行后端</li>
+<li>ADB 手机后端</li>
+<li>动作 <code style="background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:14px;">expected</code> 自动校验</li>
+<li>轨迹回放与评测报告</li>
+<li>提示注入检测与外部内容隔离</li>
+</ul>
+<p>如果你也在做 Computer Use / GUI Agent / 设备自动化，欢迎来 GitHub 一起玩，提 Issue、PR，或者点个 Star 都行：</p>
+<p style="margin:18px 0 26px;padding:16px;background:#f0f6ff;border-radius:8px;text-align:center;font-size:16px;"><a href="https://github.com/eust-w/machine-use-agent" style="color:#2f6fed;font-weight:800;text-decoration:none;">https://github.com/eust-w/machine-use-agent</a></p>
+<p style="color:#666;">让 AI 真正动手做事，而且做得安全、可审计、可扩展——这就是 MUA 想做的事。</p>
+
+</article>
+</body>
+</html>
