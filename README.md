@@ -4,6 +4,8 @@
 
 MUA（Machine Use Agent，机器操作代理）是一个分层、安全优先的 Agent 框架：把 **感知 → 规划 → 安全闸门 → 执行 → 校验** 做成统一、可插拔的闭环，可接入桌面（macOS / Windows）、Web、手机（ADB / Appium）、机器人（ROS2）等任意机器接口。
 
+> 🌐 项目主页：**https://eust-w.github.io/machine-use-agent/**
+>
 > 设计文档见 [docs/design.md](docs/design.md) · 公众号介绍见 [docs/wechat-article.md](docs/wechat-article.md)
 
 ## 为什么是 MUA

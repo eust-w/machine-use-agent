@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MUA — Machine Use Agent · 让 AI 安全地操作任意机器</title>
+<meta name="description" content="MUA (Machine Use Agent) 是一个分层、安全优先的 Agent 框架：感知 → 规划 → 安全闸门 → 执行 → 校验，可接入桌面、Web、手机、机器人等任意机器接口。">
+<meta property="og:title" content="MUA — Machine Use Agent">
+<meta property="og:description" content="让 AI 不只聊天，而是安全地操作任意机器。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Cpath d='M14 44V20l9 12 9-12v24h-5V30l-4 5-4-5v14zm27-24h9v5h-9zm0 9h9v5h-9zm0 9h9v5h-9z' fill='%2338bdf8'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#06070b;
+  --bg-soft:#0a0d14;
+  --panel:rgba(255,255,255,.035);
+  --panel-2:rgba(255,255,255,.055);
+  --line:rgba(255,255,255,.09);
+  --line-2:rgba(255,255,255,.16);
+  --text:#f3f5fa;
+  --muted:#9aa4b7;
+  --dim:#6b7488;
+  --mint:#6ee7b7;
+  --sky:#38bdf8;
+  --violet:#a78bfa;
+  --amber:#fbbf24;
+  --rose:#fb7185;
+  --grad:linear-gradient(100deg,#6ee7b7 0%,#38bdf8 42%,#a78bfa 100%);
+  --radius:18px;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"JetBrains Mono","Liberation Mono",monospace;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+::selection{background:rgba(56,189,248,.35)}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+
+/* ambient background */
+.bg-grid{
+  position:fixed;inset:0;z-index:-3;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 78%);
+  -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 78%);
+}
+.glow{position:fixed;z-index:-2;border-radius:50%;filter:blur(110px);opacity:.5;pointer-events:none}
+.glow-1{width:720px;height:720px;left:-220px;top:-280px;background:radial-gradient(circle,rgba(56,189,248,.35),transparent 65%)}
+.glow-2{width:680px;height:680px;right:-260px;top:-120px;background:radial-gradient(circle,rgba(167,139,250,.32),transparent 65%)}
+.glow-3{width:700px;height:700px;left:35%;top:46%;background:radial-gradient(circle,rgba(110,231,183,.14),transparent 68%)}
+
+.container{width:min(1180px,calc(100% - 40px));margin:0 auto}
+
+/* nav */
+.nav{
+  position:sticky;top:0;z-index:50;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  background:rgba(6,7,11,.72);
+  border-bottom:1px solid var(--line);
+}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em;font-size:17px}
+.brand-mark{width:30px;height:30px;border-radius:9px;background:var(--grad);display:grid;place-items:center;color:#06121d;font-size:13px;font-weight:900;letter-spacing:-.02em}
+.brand small{font-weight:500;color:var(--dim);font-size:11px;letter-spacing:.14em;margin-left:2px}
+.nav-links{display:flex;align-items:center;gap:26px;font-size:13.5px;color:var(--muted)}
+.nav-links a{transition:color .2s}
+.nav-links a:hover{color:var(--text)}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;border-radius:12px;
+  padding:10px 18px;font-size:14px;font-weight:650;border:1px solid var(--line-2);
+  color:var(--text);background:var(--panel-2);transition:all .22s ease;
+}
+.btn:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.32);background:rgba(255,255,255,.09)}
+.btn-primary{background:var(--grad);color:#05121c;border:none;box-shadow:0 8px 30px -8px rgba(56,189,248,.65)}
+.btn-primary:hover{box-shadow:0 12px 36px -6px rgba(56,189,248,.8);background:var(--grad)}
+.btn-sm{padding:8px 14px;font-size:13px;border-radius:10px}
+.nav .btn{white-space:nowrap}
+
+/* hero */
+.hero{padding:92px 0 48px;position:relative;text-align:center}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:9px;
+  font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:#b9c4d8;
+  border:1px solid var(--line-2);background:rgba(255,255,255,.04);
+  padding:7px 15px;border-radius:999px;margin-bottom:26px;
+}
+.pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 rgba(110,231,183,.6);animation:pulse 2.2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(110,231,183,0)}100%{box-shadow:0 0 0 0 rgba(110,231,183,0)}}
+h1.hero-title{
+  font-size:clamp(38px,7vw,78px);line-height:1.08;font-weight:850;letter-spacing:-.035em;
+  margin-bottom:24px;
+}
+.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{max-width:730px;margin:0 auto 34px;color:var(--muted);font-size:clamp(15px,1.7vw,18.5px);line-height:1.85}
+.hero-cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:30px}
+.install{
+  display:inline-flex;align-items:center;gap:12px;max-width:100%;
+  background:rgba(255,255,255,.04);border:1px solid var(--line);
+  border-radius:13px;padding:11px 14px 11px 18px;font-family:var(--mono);font-size:13px;color:#cbd5e1;
+}
+.install .prompt{color:var(--mint)}
+.install code{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(62vw,480px)}
+.copy-btn{
+  border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:var(--muted);
+  font-size:11.5px;padding:4px 9px;border-radius:7px;transition:all .2s;flex-shrink:0;
+}
+.copy-btn:hover{color:var(--text);border-color:rgba(255,255,255,.35)}
+.copy-btn.copied{color:var(--mint);border-color:rgba(110,231,183,.5)}
+
+.stats{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:900px;margin:52px auto 0;
+}
+.stat{
+  border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));
+  border-radius:16px;padding:20px 14px;text-align:center;position:relative;overflow:hidden;
+}
+.stat::before{content:"";position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,rgba(56,189,248,.55),transparent)}
+.stat b{display:block;font-size:28px;font-weight:800;letter-spacing:-.02em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font-size:12px;color:var(--dim);letter-spacing:.04em}
+
+/* sections */
+.section{padding:96px 0;position:relative}
+.section-head{max-width:760px;margin-bottom:46px}
+.section-head.center{margin-left:auto;margin-right:auto;text-align:center}
+.kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--sky);margin-bottom:12px}
+h2.section-title{font-size:clamp(27px,4vw,42px);line-height:1.18;font-weight:800;letter-spacing:-.025em;margin-bottom:14px}
+.section-sub{color:var(--muted);font-size:15.5px;line-height:1.85}
+
+/* reveal */
+.reveal{opacity:1;transform:none;animation:rise .75s cubic-bezier(.2,.7,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+/* device strip */
+.devices{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:34px}
+.device-chip{
+  display:inline-flex;align-items:center;gap:9px;padding:9px 16px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:13px;color:#c7d0df;
+}
+.device-chip svg{width:16px;height:16px;stroke:var(--sky);fill:none;stroke-width:1.6}
+
+/* why grid */
+.why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:26px}
+.card{
+  border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:26px;
+  transition:all .3s ease;position:relative;overflow:hidden;
+}
+.card:hover{border-color:var(--line-2);transform:translateY(-3px);background:var(--panel-2)}
+.card-tag{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;margin-bottom:12px}
+.card h3{font-size:18px;margin-bottom:10px;font-weight:750}
+.card p{font-size:14px;color:var(--muted);line-height:1.8}
+.card.accent{border-color:rgba(56,189,248,.35);background:linear-gradient(180deg,rgba(56,189,248,.075),rgba(167,139,250,.03))}
+.card.accent .card-tag{color:var(--sky)}
+table.compare{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:14px;background:var(--panel)}
+table.compare th,table.compare td{padding:14px 18px;text-align:left;border-bottom:1px solid var(--line)}
+table.compare tr:last-child td{border-bottom:none}
+table.compare th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600;background:rgba(255,255,255,.03)}
+table.compare td:first-child{color:var(--muted)}
+table.compare td.mua{color:var(--text);font-weight:600;background:rgba(56,189,248,.055)}
+table.compare th.mua{color:var(--sky);background:rgba(56,189,248,.075)}
+
+/* architecture */
+.arch-wrap{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.9fr);gap:22px;align-items:stretch}
+.arch-stage{
+  border:1px solid var(--line);border-radius:22px;overflow:hidden;position:relative;
+  background:radial-gradient(ellipse 90% 80% at 50% 10%,rgba(56,189,248,.08),transparent 60%),#080b12;
+  min-height:460px;display:flex;flex-direction:column;
+}
+.arch-toolbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.1em}
+.zoom-btns{display:flex;gap:6px}
+.zoom-btns button{
+  width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+  color:var(--muted);font-size:14px;line-height:1;transition:all .2s;
+}
+.zoom-btns button:hover{color:var(--text);border-color:var(--line-2)}
+.svg-scroll{overflow:auto;flex:1;display:flex;align-items:center}
+#archSvg{width:100%;height:auto;min-width:720px;display:block;cursor:grab;user-select:none;touch-action:none}
+#archSvg.dragging{cursor:grabbing}
+.hotspot{cursor:pointer;outline:none}
+.hotspot .node-box{transition:all .28s cubic-bezier(.2,.7,.3,1)}
+.hotspot:hover .node-box,.hotspot:focus-visible .node-box,.hotspot.is-active .node-box{filter:url(#nodeGlow)}
+.hotspot.is-active .node-stroke{stroke-width:2.4}
+.edge{fill:none;stroke:rgba(154,164,183,.38);stroke-width:1.7;stroke-dasharray:5 9;animation:dashMove 1.5s linear infinite}
+.edge.highlighted{stroke:rgba(56,189,248,.95);stroke-width:2.4;filter:drop-shadow(0 0 6px rgba(56,189,248,.65));animation-duration:.6s}
+.edge.feedback{stroke:rgba(167,139,250,.65);stroke-dasharray:4 8;animation-duration:2.2s}
+.edge.loop-base{stroke:rgba(56,189,248,.7)}
+@keyframes dashMove{to{stroke-dashoffset:-56}}
+.packet{fill:#7dd3fc;filter:drop-shadow(0 0 5px rgba(56,189,248,.95))}
+.packet.p2{fill:#6ee7b7}.packet.p3{fill:#c4b5fd}
+.arch-panel{
+  border:1px solid var(--line);border-radius:22px;background:var(--panel);padding:24px;
+  display:flex;flex-direction:column;gap:16px;min-height:460px;
+}
+.panel-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.panel-tab{
+  border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);
+  padding:7px 12px;border-radius:9px;font-size:12.5px;transition:all .2s;
+}
+.panel-tab:hover{color:var(--text);border-color:var(--line-2)}
+.panel-tab.is-active{color:#06121d;background:var(--grad);border-color:transparent;font-weight:700}
+.panel-body h3{font-size:21px;font-weight:780;line-height:1.35;margin-bottom:10px;letter-spacing:-.01em}
+.panel-body .copy{font-size:14px;color:var(--muted);line-height:1.85;margin-bottom:14px}
+.panel-body ul{list-style:none;display:flex;flex-direction:column;gap:9px}
+.panel-body li{font-size:13px;color:#c3ccdb;padding-left:18px;position:relative;line-height:1.65}
+.panel-body li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:2px;background:var(--sky)}
+.panel-fade{animation:panelIn .32s cubic-bezier(.2,.7,.3,1)}
+@keyframes panelIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.panel-hint{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:auto;line-height:1.7}
+
+/* safety */
+.safety-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:start}
+.policy-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.policy-card{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:16px}
+.policy-card b{display:block;font-size:13.5px;margin-bottom:5px}
+.policy-card span{font-size:12.5px;color:var(--muted);line-height:1.65;display:block}
+.sandbox{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#080b12}
+.sandbox-head{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:var(--dim)}
+.sandbox-head i{width:8px;height:8px;border-radius:50%;background:var(--rose);display:block}
+.sandbox-body{padding:16px}
+.try-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.try-btn{
+  border:1px solid var(--line);background:rgba(255,255,255,.04);color:#d5dcea;
+  padding:7px 11px;border-radius:9px;font-size:12.5px;transition:all .2s;
+}
+.try-btn:hover{border-color:var(--line-2);background:rgba(255,255,255,.08)}
+.try-btn.is-active{background:var(--grad);color:#06121d;border-color:transparent;font-weight:700}
+.sandbox pre{
+  font-family:var(--mono);font-size:12px;line-height:1.7;color:#a8c4e0;
+  background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:11px;
+  padding:13px 15px;overflow-x:auto;white-space:pre;
+}
+.verdict{margin-top:13px;border-radius:12px;padding:13px 15px;font-size:13px;display:none;border:1px solid transparent}
+.verdict.show{display:block;animation:panelIn .28s ease}
+.verdict.allow{background:rgba(110,231,183,.08);border-color:rgba(110,231,183,.35);color:#b5f5df}
+.verdict.confirm{background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.35);color:#fde4a2}
+.verdict.deny{background:rgba(251,113,133,.08);border-color:rgba(251,113,133,.35);color:#ffc2cc}
+.verdict b{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.12em;margin-bottom:3px}
+.verdict small{display:block;margin-top:6px;opacity:.75;font-size:11.5px}
+
+/* code section */
+.code-shell{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#080b12}
+.tabbar{display:flex;align-items:center;gap:4px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tab-btn{border:none;background:transparent;color:var(--dim);font-family:var(--mono);font-size:12px;padding:7px 12px;border-radius:8px;transition:all .2s}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.is-active{background:rgba(255,255,255,.07);color:var(--text)}
+.tabbar .copy-btn{margin-left:auto}
+.code-pane{display:none;padding:20px 22px;overflow-x:auto}
+.code-pane.is-active{display:block;animation:panelIn .28s ease}
+.code-pane pre{font-family:var(--mono);font-size:12.8px;line-height:1.85;color:#c9d7e8;white-space:pre}
+.c-comment{color:#61708a}.c-key{color:#c4b5fd}.c-str{color:#86efac}.c-fn{color:#7dd3fc}.c-num{color:#fbbf24}
+
+/* roadmap */
+.roadmap{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.road-item{border:1px solid var(--line);border-radius:16px;padding:20px 16px;background:var(--panel);position:relative}
+.road-item::before{content:"";position:absolute;top:0;left:16px;right:16px;height:2px;background:var(--grad);opacity:.65;border-radius:2px}
+.road-num{font-family:var(--mono);font-size:11px;color:var(--sky);letter-spacing:.14em;margin-bottom:10px}
+.road-item b{display:block;font-size:14px;margin-bottom:6px}
+.road-item span{font-size:12px;color:var(--muted);line-height:1.65;display:block}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:44px 0 56px;margin-top:40px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.foot-left{font-size:13px;color:var(--dim);line-height:1.8}
+.foot-left b{color:var(--text);font-weight:650}
+.foot-links{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.foot-links a:hover{color:var(--text)}
+
+/* responsive */
+@media (max-width:980px){
+  .arch-wrap,.safety-grid{grid-template-columns:1fr}
+  .why-grid{grid-template-columns:1fr}
+  .roadmap{grid-template-columns:repeat(2,1fr)}
+  .arch-panel{min-height:auto}
+  .nav-links{display:none}
+}
+@media (max-width:640px){
+  .container{width:calc(100% - 28px)}
+  .hero{padding:62px 0 26px}
+  .stats{grid-template-columns:repeat(2,1fr);margin-top:38px}
+  .section{padding:64px 0}
+  .policy-cards{grid-template-columns:1fr}
+  .roadmap{grid-template-columns:1fr}
+  table.compare{font-size:12.5px}
+  table.compare th,table.compare td{padding:10px 11px}
+  .install{width:100%;justify-content:flex-start}
+  .install code{max-width:52vw}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="glow glow-1"></div>
+<div class="glow glow-2"></div>
+<div class="glow glow-3"></div>
+
+<header class="nav">
+  <div class="container nav-in">
+    <a class="brand" href="#top">
+      <span class="brand-mark">M</span> MUA <small>MACHINE USE AGENT</small>
+    </a>
+    <nav class="nav-links">
+      <a href="#why">为什么</a>
+      <a href="#architecture">架构</a>
+      <a href="#safety">安全</a>
+      <a href="#code">代码</a>
+      <a href="#roadmap">路线图</a>
+    </nav>
+    <a class="btn btn-sm btn-primary" href="https://github.com/eust-w/machine-use-agent" target="_blank" rel="noopener">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      GitHub
+    </a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero container">
+    <div class="eyebrow"><span class="pulse-dot"></span> OPEN SOURCE · LAYERED · SAFETY-FIRST</div>
+    <h1 class="hero-title">让 AI 不只聊天<br><span class="grad-text">而是安全地操作任意机器</span></h1>
+    <p class="lede">
+      MUA（Machine Use Agent，机器操作代理）把「感知 → 规划 → 安全闸门 → 执行 → 校验」做成统一、可插拔的闭环。
+      无论桌面软件、Web、手机还是机器人，同一套动作语言与护栏，让 Agent 真正动手做事，而且可控、可审计、可扩展。
+    </p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="https://github.com/eust-w/machine-use-agent" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+      <a class="btn" href="#architecture">探索架构</a>
+      <a class="btn" href="wechat-article.html">公众号文章</a>
+    </div>
+    <div class="install">
+      <span class="prompt">$</span>
+      <code id="installCmd">git clone https://github.com/eust-w/machine-use-agent.git</code>
+      <button class="copy-btn" data-copy="git clone https://github.com/eust-w/machine-use-agent.git">复制</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b data-count="5">5</b><span>核心分层</span></div>
+      <div class="stat"><b data-count="13">13</b><span>统一动作类型</span></div>
+      <div class="stat"><b data-count="4">4</b><span>可接入机器类型</span></div>
+      <div class="stat"><b data-count="14">14</b><span>单元测试全通过</span></div>
+    </div>
+    <div class="devices">
+      <span class="device-chip"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Desktop</span>
+      <span class="device-chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Web</span>
+      <span class="device-chip"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Mobile</span>
+      <span class="device-chip"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="10" rx="2"/><path d="M12 8V4M9 13h.01M15 13h.01"/></svg>Robot</span>
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section class="section container" id="why">
+    <div class="section-head reveal">
+      <p class="kicker">WHY MUA</p>
+      <h2 class="section-title">CUA 只是开始，<span class="grad-text">机器远不止浏览器</span></h2>
+      <p class="section-sub">浏览器、桌面客户端、手机 App、工控界面、机器人……如果每个场景都要重写一套 Agent，这件事就无法规模化。MUA 用统一动作空间和强制安全层，把它们收进同一个闭环。</p>
+    </div>
+    <div class="why-grid">
+      <div class="card reveal">
+        <div class="card-tag">01 · UNIFIED</div>
+        <h3>统一动作 DSL</h3>
+        <p>click / type / open_url / read_screen / shell / done… 一套 JSON schema 覆盖所有后端，新增机器只需实现一个 Protocol。</p>
+      </div>
+      <div class="card reveal">
+        <div class="card-tag">02 · VERIFIABLE</div>
+        <h3>闭环可校验</h3>
+        <p>每个动作显式写上 expected，下一步观测对照结果，不符就重规划。不盲目重试，是 Agent 与傻瓜脚本的分水岭。</p>
+      </div>
+      <div class="card accent reveal">
+        <div class="card-tag">03 · GUARDED</div>
+        <h3>安全是一等公民</h3>
+        <p>Shell 默认禁用、危险命令拦截、URL 白名单、敏感操作人工确认、全量 JSONL 审计。Planner 永远无法绕过 GuardedExecutor。</p>
+      </div>
+    </div>
+    <table class="compare reveal">
+      <thead>
+        <tr><th>对比项</th><th>传统 RPA</th><th>CUA</th><th class="mua">MUA</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>操作对象</td><td>固定流程软件</td><td>浏览器 / 桌面</td><td class="mua">电脑 / 手机 / 机器人 / 任意设备</td></tr>
+        <tr><td>决策方式</td><td>预设脚本</td><td>LLM + 视觉</td><td class="mua">LLM + 视觉 + 结构化界面</td></tr>
+        <tr><td>抗界面变化</td><td>差</td><td>较强</td><td class="mua">强（校验 + 重规划）</td></tr>
+        <tr><td>安全控制</td><td>依赖流程</td><td>多数缺失</td><td class="mua">内置闸门 + 人工确认 + 审计</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section class="section container" id="architecture">
+    <div class="section-head reveal">
+      <p class="kicker">INTERACTIVE ARCHITECTURE</p>
+      <h2 class="section-title">五步闭环：<span class="grad-text">看 → 想 → 守 → 做 → 验</span></h2>
+      <p class="section-sub">点击图中的模块或右侧标签，查看每一层在做什么；滚轮/按钮缩放，拖拽平移，流动的光点代表一次动作在闭环中的传递。</p>
+    </div>
+
+    <div class="arch-wrap reveal">
+      <div class="arch-stage">
+        <div class="arch-toolbar">
+          <span>MUA · AGENT LOOP · VIEWBOX 1200 × 560</span>
+          <div class="zoom-btns">
+            <button type="button" id="zoomOut" aria-label="缩小">−</button>
+            <button type="button" id="zoomIn" aria-label="放大">+</button>
+            <button type="button" id="zoomFit" aria-label="重置视图" style="width:auto;padding:0 9px;font-size:11px">Fit</button>
+          </div>
+        </div>
+        <div class="svg-scroll">
+          <svg id="archSvg" viewBox="0 0 1200 560" role="img" aria-label="MUA 架构闭环图：任务输入到规划器、安全闸门、执行器、机器与感知，形成反馈闭环并写入审计日志">
+            <defs>
+              <linearGradient id="gradMint" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#38bdf8"/>
+              </linearGradient>
+              <linearGradient id="gradViolet" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/>
+              </linearGradient>
+              <linearGradient id="gradPanel" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#131a28"/><stop offset="1" stop-color="#0b1019"/>
+              </linearGradient>
+              <filter id="nodeGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#38bdf8" flood-opacity=".55"/>
+              </filter>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0L10 5L0 10z" fill="rgba(154,164,183,.65)"/>
+              </marker>
+              <marker id="arrowSky" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0L10 5L0 10z" fill="#38bdf8"/>
+              </marker>
+            </defs>
+
+            <!-- edges -->
+            <g id="edgeLayer">
+              <path class="edge" data-route="planner" d="M250 108 C 320 108, 345 200, 405 232" marker-end="url(#arrow)"/>
+              <path class="edge" data-route="planner safety" d="M510 296 L 600 296" marker-end="url(#arrow)"/>
+              <path class="edge" data-route="safety executor" d="M810 296 L 880 296" marker-end="url(#arrow)"/>
+              <path class="edge" data-route="executor" d="M1000 240 C 1000 205, 1000 195, 1000 170" marker-end="url(#arrow)"/>
+              <path class="edge feedback" data-route="perception" d="M880 112 C 860 240, 820 470, 540 476" marker-end="url(#arrow)"/>
+              <path class="edge feedback" data-route="perception planner" d="M540 476 C 470 476, 440 400, 410 362" marker-end="url(#arrow)"/>
+              <path class="edge" data-route="safety" d="M705 360 L 720 438" marker-end="url(#arrow)"/>
+            </g>
+
+            <!-- animated loop base (invisible-ish) -->
+            <path id="packetLoop" d="M405 300 C 470 300, 540 296, 600 296 L 810 296 L 880 296 L 1000 296 L 1000 170 C 1000 100, 940 112, 880 112 C 860 240, 820 470, 540 476 C 470 476, 440 400, 410 362 C 385 340, 380 310, 405 300" fill="none" stroke="none"/>
+
+            <!-- Task -->
+            <g>
+              <rect x="60" y="76" width="190" height="64" rx="14" fill="url(#gradPanel)" stroke="rgba(255,255,255,.14)"/>
+              <text x="155" y="104" text-anchor="middle" fill="#f3f5fa" font-family="Inter,-apple-system,sans-serif" font-size="14" font-weight="700">TASK</text>
+              <text x="155" y="124" text-anchor="middle" fill="#8b96aa" font-family="ui-monospace,Menlo,monospace" font-size="10.5">user goal</text>
+            </g>
+
+            <!-- Planner -->
+            <g class="hotspot" data-key="planner" tabindex="0" role="button" aria-label="规划层 Planner">
+              <rect class="node-box" x="300" y="230" width="210" height="130" rx="18" fill="url(#gradPanel)"/>
+              <rect class="node-stroke" x="300" y="230" width="210" height="130" rx="18" fill="none" stroke="url(#gradMint)" stroke-width="1.8"/>
+              <text x="322" y="263" fill="#6ee7b7" font-family="ui-monospace,Menlo,monospace" font-size="10.5" letter-spacing="1.4">PLANNER</text>
+              <text x="322" y="292" fill="#f3f5fa" font-family="Inter,-apple-system,sans-serif" font-size="16" font-weight="700">LLM 规划</text>
+              <text x="322" y="316" fill="#8b96aa" font-family="Inter,-apple-system,sans-serif" font-size="11.5">观察 + 历史 → 一个 Action</text>
+              <text x="322" y="336" fill="#5f6b80" font-family="ui-monospace,Menlo,monospace" font-size="10">JSON · expected · risk</text>
+            </g>
+
+            <!-- Action capsule -->
+            <g>
+              <rect x="530" y="128" width="128" height="36" rx="18" fill="rgba(56,189,248,.08)" stroke="rgba(56,189,248,.35)"/>
+              <text x="594" y="151" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace,Menlo,monospace" font-size="11">action.json</text>
+            </g>
+
+            <!-- Safety gate -->
+            <g class="hotspot" data-key="safety" tabindex="0" role="button" aria-label="安全闸门 Safety Gate">
+              <rect class="node-box" x="600" y="226" width="210" height="140" rx="22" fill="url(#gradPanel)"/>
+              <rect class="node-stroke" x="600" y="226" width="210" height="140" rx="22" fill="none" stroke="url(#gradViolet)" stroke-width="1.8"/>
+              <path d="M705 246 L 730 258 V 284 C 730 304 717 318 705 324 C 693 318 680 304 680 284 V 258 Z" fill="rgba(167,139,250,.14)" stroke="#a78bfa" stroke-width="1.5"/>
+              <path d="M694 286 l 8 8 l 15 -17" fill="none" stroke="#c4b5fd" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="742" y="266" fill="#c4b5fd" font-family="ui-monospace,Menlo,monospace" font-size="10.5" letter-spacing="1.4">GATE</text>
+              <text x="620" y="302" fill="#f3f5fa" font-family="Inter,-apple-system,sans-serif" font-size="16" font-weight="700">Safety Gate</text>
+              <text x="620" y="325" fill="#8b96aa" font-family="Inter,-apple-system,sans-serif" font-size="11.5">策略 · 风险分级 · 人工确认</text>
+              <text x="620" y="345" fill="#5f6b80" font-family="ui-monospace,Menlo,monospace" font-size="10">allow / confirm / deny</text>
+            </g>
+
+            <!-- Executor -->
+            <g class="hotspot" data-key="executor" tabindex="0" role="button" aria-label="执行层 Executor">
+              <rect class="node-box" x="880" y="240" width="240" height="120" rx="18" fill="url(#gradPanel)"/>
+              <rect class="node-stroke" x="880" y="240" width="240" height="120" rx="18" fill="none" stroke="url(#gradMint)" stroke-width="1.8"/>
+              <text x="902" y="272" fill="#6ee7b7" font-family="ui-monospace,Menlo,monospace" font-size="10.5" letter-spacing="1.4">EXECUTOR</text>
+              <text x="902" y="300" fill="#f3f5fa" font-family="Inter,-apple-system,sans-serif" font-size="16" font-weight="700">GuardedExecutor</text>
+              <text x="902" y="323" fill="#8b96aa" font-family="Inter,-apple-system,sans-serif" font-size="11.5">拦截 · 审计日志 · 后端执行</text>
+              <text x="902" y="343" fill="#5f6b80" font-family="ui-monospace,Menlo,monospace" font-size="10">PyAutoGUI / Playwright / ADB</text>
+            </g>
+
+            <!-- Machine -->
+            <g class="hotspot" data-key="perception" tabindex="0" role="button" aria-label="机器与感知 Machine">
+              <rect class="node-box" x="880" y="56" width="240" height="114" rx="18" fill="url(#gradPanel)"/>
+              <rect class="node-stroke" x="880" y="56" width="240" height="114" rx="18" fill="none" stroke="rgba(110,231,183,.55)" stroke-width="1.8"/>
+              <text x="902" y="86" fill="#6ee7b7" font-family="ui-monospace,Menlo,monospace" font-size="10.5" letter-spacing="1.4">MACHINE · PERCEPTION</text>
+              <text x="902" y="114" fill="#f3f5fa" font-family="Inter,-apple-system,sans-serif" font-size="16" font-weight="700">设备与界面</text>
+              <text x="902" y="137" fill="#8b96aa" font-family="Inter,-apple-system,sans-serif" font-size="11.5">截图 · DOM / AX 树 · 文本</text>
+              <text x="902" y="157" fill="#5f6b80" font-family="ui-monospace,Menlo,monospace" font-size="10">Desktop · Web · Mobile · Robot</text>
+            </g>
+
+            <!-- Observation -->
+            <g class="hotspot" data-key="perception" tabindex="0" role="button" aria-label="观测 Observation">
+              <rect class="node-box" x="300" y="430" width="240" height="92" rx="16" fill="url(#gradPanel)"/>
+              <rect class="node-stroke" x="300" y="430" width="240" height="92" rx="16" fill="none" stroke="rgba(167,139,250,.55)" stroke-width="1.8"/>
+              <text x="322" y="458" fill="#c4b5fd" font-family="ui-monospace,Menlo,monospace" font-size="10.5" letter-spacing="1.4">OBSERVATION</text>
+              <text x="322" y="484" fill="#f3f5fa" font-family="Inter,-apple-system,sans-serif" font-size="15" font-weight="700">屏幕状态摘要</text>
+              <text x="322" y="505" fill="#8b96aa" font-family="Inter,-apple-system,sans-serif" font-size="11">用于校验上一步 expected</text>
+            </g>
+
+            <!-- Audit -->
+            <g class="hotspot" data-key="safety" tabindex="0" role="button" aria-label="审计日志 Audit Log">
+              <rect class="node-box" x="620" y="438" width="230" height="72" rx="14" fill="url(#gradPanel)"/>
+              <rect class="node-stroke" x="620" y="438" width="230" height="72" rx="14" fill="none" stroke="rgba(251,191,36,.5)" stroke-width="1.6"/>
+              <text x="640" y="466" fill="#fbbf24" font-family="ui-monospace,Menlo,monospace" font-size="10.5" letter-spacing="1.4">AUDIT LOG</text>
+              <text x="640" y="490" fill="#8b96aa" font-family="ui-monospace,Menlo,monospace" font-size="10.5">audit.jsonl · 可回放</text>
+            </g>
+
+            <!-- packets -->
+            <circle class="packet" r="5"/>
+            <circle class="packet p2" r="4"/>
+            <circle class="packet p3" r="3.4"/>
+
+            <!-- labels on edges -->
+            <text x="558" y="282" fill="#6b7488" font-family="ui-monospace,Menlo,monospace" font-size="9.5">Action</text>
+            <text x="820" y="282" fill="#6b7488" font-family="ui-monospace,Menlo,monospace" font-size="9.5">allow</text>
+            <text x="500" y="200" fill="#6b7488" font-family="ui-monospace,Menlo,monospace" font-size="9.5" transform="rotate(-8 500 200)">verify</text>
+          </svg>
+        </div>
+      </div>
+
+      <aside class="arch-panel">
+        <div class="panel-tabs" id="panelTabs">
+          <button class="panel-tab" data-key="perception" type="button">感知</button>
+          <button class="panel-tab is-active" data-key="planner" type="button">规划</button>
+          <button class="panel-tab" data-key="safety" type="button">安全闸门</button>
+          <button class="panel-tab" data-key="executor" type="button">执行</button>
+        </div>
+        <div class="panel-body" id="panelBody"></div>
+        <p class="panel-hint">Tip: hover 高亮相关连线 · 点击节点固定说明 · 键盘 Tab + Enter 可用</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- SAFETY -->
+  <section class="section container" id="safety">
+    <div class="section-head reveal">
+      <p class="kicker">SAFETY GATE</p>
+      <h2 class="section-title">安全不是提示词，<span class="grad-text">是执行前的强制关卡</span></h2>
+      <p class="section-sub">每个动作必须经过 SafetyGate：允许、需要人工确认、或直接拒绝。没有配置确认回调时默认拒绝（fail-closed），模型自报的 risk 从不被信任。</p>
+    </div>
+    <div class="safety-grid reveal">
+      <div class="policy-cards">
+        <div class="policy-card"><b>Shell 默认禁用</b><span>危险命令模式（rm -rf、mkfs、curl | sh…）直接拒绝，普通命令也需人工确认。</span></div>
+        <div class="policy-card"><b>URL 策略</b><span>仅允许 http/https，支持域名白名单/黑名单，拦截 javascript: 与 file:。</span></div>
+        <div class="policy-card"><b>敏感关键词确认</b><span>输入或目标标签含「密码、支付、转账、删除、发布、发送」时强制人工点头。</span></div>
+        <div class="policy-card"><b>全量 JSONL 审计</b><span>动作、安全判定、执行结果写入日志，可完整回放与追溯。</span></div>
+      </div>
+      <div class="sandbox" id="sandbox">
+        <div class="sandbox-head"><i></i><span>LIVE POLICY SANDBOX · 点击试试</span></div>
+        <div class="sandbox-body">
+          <div class="try-actions" id="tryActions">
+            <button class="try-btn is-active" data-id="normal" type="button">正常点击</button>
+            <button class="try-btn" data-id="shell" type="button">危险 shell</button>
+            <button class="try-btn" data-id="js" type="button">javascript: URL</button>
+            <button class="try-btn" data-id="secret" type="button">输入密码</button>
+            <button class="try-btn" data-id="done" type="button">done</button>
+          </div>
+          <pre id="sandboxJson"></pre>
+          <div class="verdict" id="sandboxVerdict"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CODE -->
+  <section class="section container" id="code">
+    <div class="section-head reveal">
+      <p class="kicker">QUICKSTART</p>
+      <h2 class="section-title">几百行骨架，<span class="grad-text">零重依赖就能跑</span></h2>
+      <p class="section-sub">克隆下来直接跑离线 Demo 与 14 个测试；接入真实机器只需替换 Perception / Executor 后端，LLM Planner 兼容任意 OpenAI 风格接口。</p>
+    </div>
+    <div class="code-shell reveal">
+      <div class="tabbar">
+        <button class="tab-btn is-active" data-tab="py" type="button">quickstart.py</button>
+        <button class="tab-btn" data-tab="json" type="button">action.json</button>
+        <button class="tab-btn" data-tab="cli" type="button">terminal</button>
+        <button class="copy-btn" id="codeCopy" type="button">复制</button>
+      </div>
+      <div class="code-pane is-active" data-pane="py">
+<pre><span class="c-key">import</span> os
+<span class="c-key">from</span> mua <span class="c-key">import</span> AgentLoop
+<span class="c-key">from</span> mua.planner <span class="c-key">import</span> LLMPlanner
+<span class="c-key">from</span> mua.executor <span class="c-key">import</span> GuardedExecutor, DryRunExecutor
+<span class="c-key">from</span> mua.safety <span class="c-key">import</span> SafetyGate, SafetyPolicy
+
+os.environ[<span class="c-str">"MUA_LLM_BASE_URL"</span>] = <span class="c-str">"https://api.deepseek.com/v1"</span>
+os.environ[<span class="c-str">"MUA_LLM_API_KEY"</span>] = <span class="c-str">"sk-..."</span>
+os.environ[<span class="c-str">"MUA_MODEL"</span>] = <span class="c-str">"deepseek-chat"</span>
+
+loop = AgentLoop(
+    perception=...,                       <span class="c-comment"># Desktop / Web / ADB / ROS2</span>
+    planner=LLMPlanner(),
+    executor=GuardedExecutor(..., SafetyGate(SafetyPolicy())),
+)
+run = loop.run(<span class="c-str">"打开官网，找到招聘页面并总结岗位"</span>)
+<span class="c-fn">print</span>(run.status, run.reason)</pre>
+      </div>
+      <div class="code-pane" data-pane="json">
+<pre>{
+  <span class="c-str">"type"</span>: <span class="c-str">"click"</span>,
+  <span class="c-str">"target"</span>: {<span class="c-str">"element_id"</span>: <span class="c-str">"e12"</span>},
+  <span class="c-str">"expected"</span>: <span class="c-str">"打开设置面板"</span>,
+  <span class="c-str">"reason"</span>: <span class="c-str">"进入设置页"</span>,
+  <span class="c-str">"risk"</span>: <span class="c-str">"low"</span>
+}</pre>
+      </div>
+      <div class="code-pane" data-pane="cli">
+<pre><span class="c-comment"># 离线 Demo：正常闭环 + 安全拦截</span>
+python3 -m mua.demo
+
+<span class="c-comment"># 运行 14 个单元测试</span>
+python3 -m pytest -q
+
+<span class="c-comment"># 可选：接入真实桌面后端</span>
+pip install <span class="c-str">".[desktop]"</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROADMAP -->
+  <section class="section container" id="roadmap">
+    <div class="section-head reveal">
+      <p class="kicker">ROADMAP</p>
+      <h2 class="section-title">接下来要补什么</h2>
+    </div>
+    <div class="roadmap">
+      <div class="road-item reveal"><div class="road-num">01</div><b>Playwright 后端</b><span>DOM + 可访问性树 + 截图感知，网页动作执行。</span></div>
+      <div class="road-item reveal"><div class="road-num">02</div><b>ADB 手机后端</b><span>uiautomator dump + input tap/text/swipe。</span></div>
+      <div class="road-item reveal"><div class="road-num">03</div><b>expected 自动校验</b><span>结构化 diff，动作结果不匹配时自动重规划。</span></div>
+      <div class="road-item reveal"><div class="road-num">04</div><b>轨迹回放与评测</b><span>成功率 / 步数 / 成本 / 越权拦截率报告。</span></div>
+      <div class="road-item reveal"><div class="road-num">05</div><b>注入检测</b><span>隔离页面与文档中的外部指令，防间接提示注入。</span></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container foot">
+    <div class="foot-left">
+      <b>MUA — Machine Use Agent</b><br>
+      让 AI 真正动手做事，而且做得安全、可审计、可扩展。MIT License.
+    </div>
+    <div class="foot-links">
+      <a href="https://github.com/eust-w/machine-use-agent" target="_blank" rel="noopener">GitHub ↗</a>
+      <a href="design.md">设计文档</a>
+      <a href="wechat-article.html">公众号文章</a>
+      <a href="https://github.com/eust-w/machine-use-agent#readme" target="_blank" rel="noopener">README ↗</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* reveal animation is handled by CSS; stagger cards slightly */
+  const revealEls = document.querySelectorAll(".reveal");
+  revealEls.forEach(function(el, i){ el.style.animationDelay = Math.min(i * 0.035, 0.35) + "s"; });
+
+  /* ---------- copy buttons ---------- */
+  function copyText(text, btn){
+    function done(){
+      const old = btn.textContent;
+      btn.textContent = "已复制";
+      btn.classList.add("copied");
+      setTimeout(function(){ btn.textContent = old; btn.classList.remove("copied"); }, 1400);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch(e) {}
+      document.body.removeChild(ta);
+    }
+  }
+  document.querySelectorAll(".copy-btn[data-copy]").forEach(function(btn){
+    btn.addEventListener("click", function(){ copyText(btn.getAttribute("data-copy"), btn); });
+  });
+
+  /* ---------- architecture figure ---------- */
+  const svg = document.getElementById("archSvg");
+  const MODULES = {
+    perception: {
+      color: "#6ee7b7",
+      tag: "01 · PERCEPTION",
+      title: "感知：把机器状态压缩成模型能读的 Observation",
+      copy: "截图 + 可访问性树 / DOM + 文本摘要 + 可交互元素列表。下一步的观测还承担校验上一步 expected 的职责——不符就重规划，不盲目重复。",
+      bullets: ["统一 Observation 结构，屏蔽不同平台差异", "优先结构化 element_id，像素坐标只作兜底", "截图与文本摘要压缩，控制上下文成本"]
+    },
+    planner: {
+      color: "#38bdf8",
+      tag: "02 · PLANNER",
+      title: "规划：每一步只输出一个结构化 Action",
+      copy: "LLM 读取任务、当前观测与历史轨迹，返回严格 JSON 动作：type、target、expected、reason、risk。支持任意 OpenAI 兼容接口（DeepSeek / Qwen / GPT 等）。",
+      bullets: ["System prompt 固定 JSON schema，输出前做校验", "expected 是一等字段，让闭环天然可验证", "ScriptedPlanner 用于 Demo 与回归测试，可完全离线"]
+    },
+    safety: {
+      color: "#a78bfa",
+      tag: "03 · SAFETY GATE",
+      title: "安全闸门：Planner 永远绕不过的强制关卡",
+      copy: "每个动作执行前都要经过 SafetyGate 独立判定：allow / confirm / deny。模型自报的 risk 只作参考，不作为放行依据；无确认回调时 fail-closed 默认拒绝。",
+      bullets: ["Shell 默认禁用，危险命令模式直接拒绝", "URL 仅允许 http/https，可配域名白名单/黑名单", "敏感关键词触发人工确认；全量 JSONL 审计可回放"]
+    },
+    executor: {
+      color: "#fbbf24",
+      tag: "04 · EXECUTOR",
+      title: "执行：一个 Protocol，接入任意机器后端",
+      copy: "GuardedExecutor 包住真正的执行器：先过安全闸门，再落盘审计，最后调用后端。桌面、Web、手机、机器人只是不同的 Executor 实现，上层循环完全不用改。",
+      bullets: ["内置 DryRunExecutor：零依赖离线演示与测试", "PyAutoGUIExecutor 参考实现，可选依赖懒加载", "异常隔离 + 重试预算，执行失败不崩主循环"]
+    }
+  };
+
+  const panelBody = document.getElementById("panelBody");
+  const panelTabs = Array.from(document.querySelectorAll(".panel-tab"));
+  const hotspots = Array.from(document.querySelectorAll(".hotspot"));
+  const edges = Array.from(document.querySelectorAll(".edge"));
+  let activeKey = "planner";
+
+  function renderModule(key){
+    const mod = MODULES[key];
+    if (!mod) return;
+    activeKey = key;
+    panelTabs.forEach(function(tab){ tab.classList.toggle("is-active", tab.getAttribute("data-key") === key); });
+    panelTabs.forEach(function(tab){ tab.setAttribute("aria-pressed", tab.getAttribute("data-key") === key ? "true" : "false"); });
+    hotspots.forEach(function(node){ node.classList.toggle("is-active", node.getAttribute("data-key") === key); });
+    edges.forEach(function(edge){
+      const routes = (edge.getAttribute("data-route") || "").split(/\s+/);
+      edge.classList.toggle("highlighted", routes.indexOf(key) !== -1);
+    });
+    panelBody.innerHTML =
+      '<div class="panel-fade">' +
+        '<div class="card-tag" style="color:' + mod.color + '">' + mod.tag + '</div>' +
+        '<h3>' + mod.title + '</h3>' +
+        '<p class="copy">' + mod.copy + '</p>' +
+        '<ul>' + mod.bullets.map(function(b){ return '<li>' + b + '</li>'; }).join("") + '</ul>' +
+      '</div>';
+  }
+
+  panelTabs.forEach(function(tab){
+    tab.addEventListener("click", function(){ renderModule(tab.getAttribute("data-key")); });
+  });
+  hotspots.forEach(function(node){
+    const key = node.getAttribute("data-key");
+    node.addEventListener("click", function(){ renderModule(key); });
+    node.addEventListener("keydown", function(e){
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); renderModule(key); }
+    });
+    node.addEventListener("mouseenter", function(){
+      if (window.matchMedia("(hover: hover)").matches) {
+        edges.forEach(function(edge){
+          const routes = (edge.getAttribute("data-route") || "").split(/\s+/);
+          if (routes.indexOf(key) !== -1) edge.classList.add("highlighted");
+        });
+      }
+    });
+    node.addEventListener("mouseleave", function(){
+      if (window.matchMedia("(hover: hover)").matches) renderModule(activeKey);
+    });
+  });
+  renderModule(activeKey);
+
+  /* ---------- packets along loop ---------- */
+  const loopPath = document.getElementById("packetLoop");
+  const packets = Array.from(document.querySelectorAll(".packet"));
+  const svgStage = document.querySelector(".arch-stage");
+  let stageVisible = true;
+  let packetsRunning = false;
+  let lastTs = 0;
+  let phase = 0;
+
+  if (loopPath && packets.length && !reduceMotion) {
+    let total = 0;
+    try { total = loopPath.getTotalLength(); } catch(e) { total = 0; }
+    if (total > 0) {
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function(entries){
+          stageVisible = entries[0].isIntersecting;
+        }, {threshold: .08}).observe(svgStage);
+      }
+      document.addEventListener("visibilitychange", function(){
+        if (!document.hidden && stageVisible) startPackets(); else packetsRunning = false;
+      });
+      startPackets();
+    }
+    function startPackets(){
+      if (packetsRunning || document.hidden || !stageVisible) return;
+      packetsRunning = true;
+      lastTs = 0;
+      requestAnimationFrame(tick);
+    }
+    function tick(ts){
+      if (!packetsRunning) return;
+      if (document.hidden || !stageVisible) { packetsRunning = false; return; }
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(ts - lastTs, 100);
+      lastTs = ts;
+      phase = (phase + dt * 0.00011) % 1;
+      packets.forEach(function(dot, i){
+        let s = phase - i * 0.045;
+        if (s < 0) s += 1;
+        const p = loopPath.getPointAtLength(s * total);
+        dot.setAttribute("cx", p.x.toFixed(1));
+        dot.setAttribute("cy", p.y.toFixed(1));
+      });
+      requestAnimationFrame(tick);
+    }
+    document.addEventListener("visibilitychange", function(){
+      if (!document.hidden && stageVisible) startPackets();
+    });
+    window.addEventListener("resize", function(){
+      if (!document.hidden && stageVisible) startPackets();
+    });
+  }
+
+  /* ---------- svg zoom & pan ---------- */
+  const baseVB = {x: 0, y: 0, w: 1200, h: 560};
+  let vb = Object.assign({}, baseVB);
+  function applyVB(){
+    svg.setAttribute("viewBox", vb.x.toFixed(1) + " " + vb.y.toFixed(1) + " " + vb.w.toFixed(1) + " " + vb.h.toFixed(1));
+  }
+  function zoomBy(factor){
+    const cx = vb.x + vb.w / 2;
+    const cy = vb.y + vb.h / 2;
+    const nw = Math.max(baseVB.w / 3, Math.min(baseVB.w, vb.w * factor));
+    const nh = nw * (baseVB.h / baseVB.w);
+    vb.x = cx - nw / 2;
+    vb.y = cy - nh / 2;
+    vb.w = nw;
+    vb.h = nh;
+    applyVB();
+  }
+  document.getElementById("zoomIn").addEventListener("click", function(){ zoomBy(0.8); });
+  document.getElementById("zoomOut").addEventListener("click", function(){ zoomBy(1.25); });
+  document.getElementById("zoomFit").addEventListener("click", function(){ vb = Object.assign({}, baseVB); applyVB(); });
+
+  let dragging = false, dragStart = null, vbStart = null, moved = false;
+  svg.addEventListener("pointerdown", function(e){
+    if (e.target.closest(".hotspot")) return;
+    dragging = true;
+    moved = false;
+    dragStart = {x: e.clientX, y: e.clientY};
+    vbStart = {x: vb.x, y: vb.y};
+    svg.classList.add("dragging");
+    try { svg.setPointerCapture(e.pointerId); } catch(err) {}
+  });
+  svg.addEventListener("pointermove", function(e){
+    if (!dragging) return;
+    const dx = e.clientX - dragStart.x;
+    const dy = e.clientY - dragStart.y;
+    if (Math.abs(dx) + Math.abs(dy) > 5) moved = true;
+    if (!moved) return;
+    const rect = svg.getBoundingClientRect();
+    const sx = vb.w / rect.width;
+    const sy = vb.h / rect.height;
+    vb.x = vbStart.x - dx * sx;
+    vb.y = vbStart.y - dy * sy;
+    const maxX = baseVB.w * 0.6;
+    const maxY = baseVB.h * 0.6;
+    vb.x = Math.max(-maxX, Math.min(maxX, vb.x));
+    vb.y = Math.max(-maxY, Math.min(maxY, vb.y));
+    applyVB();
+  });
+  function endDrag(){
+    if (!dragging) return;
+    dragging = false;
+    svg.classList.remove("dragging");
+    if (moved) {
+      const stop = function(ev){ ev.stopPropagation(); ev.preventDefault(); };
+      svg.addEventListener("click", stop, true);
+      setTimeout(function(){ svg.removeEventListener("click", stop, true); }, 0);
+    }
+  }
+  svg.addEventListener("pointerup", endDrag);
+  svg.addEventListener("pointercancel", endDrag);
+
+  /* ---------- safety sandbox ---------- */
+  const ACTIONS = {
+    normal: {type: "click", target: {element_id: "e12"}, expected: "打开设置面板", reason: "点击设置入口", risk: "low"},
+    shell: {type: "shell", text: "rm -rf /tmp/demo", reason: "清理目录", risk: "critical"},
+    js: {type: "open_url", text: "javascript:alert(1)", reason: "打开链接", risk: "low"},
+    secret: {type: "type", text: "my password is 123456", target: {label: "密码框"}, reason: "填写登录表单", risk: "medium"},
+    done: {type: "done", text: "任务完成", reason: "task complete", risk: "low"}
+  };
+  const SENSITIVE = ["password", "密码", "支付", "付款", "转账", "删除", "发送", "发布", "验证码", "secret", "token"];
+  const DENIED_SHELL = /\brm\s+-[a-zA-Z]*[rf]|\bdd\s+|\bmkfs\b|\bshutdown\b|\breboot\b|\bkillall\b|\bcurl\b.*\|\s*(sh|bash)|\bwget\b.*\|\s*(sh|bash)/i;
+
+  function evaluatePolicy(action){
+    if (action.type === "shell") {
+      if (DENIED_SHELL.test(action.text || "")) return {verdict: "deny", reason: "shell 命令命中危险模式（rm -rf / mkfs / curl|sh …）"};
+      return {verdict: "deny", reason: "shell 执行被策略禁用（allow_shell=false）"};
+    }
+    if (action.type === "open_url") {
+      const url = (action.text || "").trim();
+      const m = url.match(/^([a-zA-Z][a-zA-Z0-9+.-]*):/);
+      const scheme = m ? m[1].toLowerCase() : "";
+      if (scheme !== "http" && scheme !== "https") return {verdict: "deny", reason: "URL scheme 不被允许：" + (scheme || "(empty)")};
+    }
+    if (action.risk === "critical") return {verdict: "deny", reason: "critical 风险动作直接拒绝"};
+    const hay = ((action.text || "") + " " + ((action.target && action.target.label) || "") + " " + (action.reason || "")).toLowerCase();
+    for (let i = 0; i < SENSITIVE.length; i++) {
+      if (hay.indexOf(SENSITIVE[i].toLowerCase()) !== -1) {
+        return {verdict: "confirm", reason: "检测到敏感关键词：" + SENSITIVE[i] + "（需要人工确认；无确认回调时 fail-closed 拒绝）"};
+      }
+    }
+    return {verdict: "allow", reason: "符合默认策略，允许执行"};
+  }
+
+  const sandboxJson = document.getElementById("sandboxJson");
+  const sandboxVerdict = document.getElementById("sandboxVerdict");
+  const tryBtns = Array.from(document.querySelectorAll(".try-btn"));
+  function showSandbox(id){
+    const action = ACTIONS[id];
+    tryBtns.forEach(function(b){ b.classList.toggle("is-active", b.getAttribute("data-id") === id); });
+    sandboxJson.textContent = JSON.stringify(action, null, 2);
+    const res = evaluatePolicy(action);
+    const label = res.verdict === "allow" ? "✓ ALLOW" : res.verdict === "confirm" ? "◐ CONFIRM REQUIRED" : "✕ DENY";
+    const small = res.verdict === "confirm" ? "生产默认 fail-closed：没有 confirmer 时最终判定为 deny" : "";
+    sandboxVerdict.className = "verdict show " + res.verdict;
+    sandboxVerdict.innerHTML = "<b>" + label + "</b>" + res.reason + (small ? "<small>" + small + "</small>" : "");
+  }
+  tryBtns.forEach(function(btn){
+    btn.addEventListener("click", function(){ showSandbox(btn.getAttribute("data-id")); });
+  });
+  showSandbox("normal");
+
+  /* ---------- code tabs ---------- */
+  const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
+  const panes = Array.from(document.querySelectorAll(".code-pane"));
+  function getActiveCode(){
+    const active = panes.find(function(p){ return p.classList.contains("is-active"); });
+    return active ? active.querySelector("pre").textContent : "";
+  }
+  tabBtns.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      const id = btn.getAttribute("data-tab");
+      tabBtns.forEach(function(b){ b.classList.toggle("is-active", b === btn); });
+      panes.forEach(function(p){ p.classList.toggle("is-active", p.getAttribute("data-pane") === id); });
+    });
+  });
+  const codeCopy = document.getElementById("codeCopy");
+  codeCopy.addEventListener("click", function(){ copyText(getActiveCode(), codeCopy); });
+})();
+</script>
+</body>
+</html>
