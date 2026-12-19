@@ -8,272 +8,216 @@
 <meta property="og:title" content="MUA — Machine Use Agent">
 <meta property="og:description" content="让 AI 不只聊天，而是安全地操作任意机器。">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Cpath d='M14 44V20l9 12 9-12v24h-5V30l-4 5-4-5v14zm27-24h9v5h-9zm0 9h9v5h-9zm0 9h9v5h-9z' fill='%2338bdf8'/%3E%3C/svg%3E">
+<meta property="og:image" content="https://eust-w.github.io/machine-use-agent/assets/mua-poster.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230284c7'/%3E%3Cpath d='M14 44V20l9 12 9-12v24h-5V30l-4 5-4-5v14zm27-24h9v5h-9zm0 9h9v5h-9zm0 9h9v5h-9z' fill='%23ffffff'/%3E%3C/svg%3E">
 <style>
 :root{
-  --bg:#06070b;
-  --bg-soft:#0a0d14;
-  --panel:rgba(255,255,255,.035);
-  --panel-2:rgba(255,255,255,.055);
-  --line:rgba(255,255,255,.09);
-  --line-2:rgba(255,255,255,.16);
-  --text:#f3f5fa;
-  --muted:#9aa4b7;
-  --dim:#6b7488;
-  --mint:#6ee7b7;
-  --sky:#38bdf8;
-  --violet:#a78bfa;
-  --amber:#fbbf24;
-  --rose:#fb7185;
-  --grad:linear-gradient(100deg,#6ee7b7 0%,#38bdf8 42%,#a78bfa 100%);
-  --radius:18px;
+  --bg:#f7f9fc;
+  --ink:#0b1220;
+  --ink-soft:#1e293b;
+  --muted:#5b667a;
+  --dim:#8a94a6;
+  --line:#e3e8f2;
+  --line-2:#d4dceb;
+  --card:#ffffff;
+  --blue:#0284c7;
+  --blue-deep:#0369a1;
+  --emerald:#059669;
+  --violet:#7c3aed;
+  --amber:#b45309;
+  --rose:#be123c;
+  --grad:linear-gradient(100deg,#059669 0%,#0284c7 45%,#7c3aed 100%);
   --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"JetBrains Mono","Liberation Mono",monospace;
   --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --shadow:0 24px 60px -34px rgba(15,23,42,.28);
+  --shadow-lg:0 40px 90px -44px rgba(15,23,42,.4);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{
-  background:var(--bg);
-  color:var(--text);
-  font-family:var(--sans);
-  font-size:16px;
-  line-height:1.7;
-  -webkit-font-smoothing:antialiased;
-  overflow-x:hidden;
-}
-::selection{background:rgba(56,189,248,.35)}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:rgba(14,165,233,.2)}
 a{color:inherit;text-decoration:none}
 button{font-family:inherit;cursor:pointer}
 
-/* ambient background */
-.bg-grid{
-  position:fixed;inset:0;z-index:-3;pointer-events:none;
-  background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
-  background-size:64px 64px;
-  mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 78%);
-  -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 78%);
-}
-.glow{position:fixed;z-index:-2;border-radius:50%;filter:blur(110px);opacity:.5;pointer-events:none}
-.glow-1{width:720px;height:720px;left:-220px;top:-280px;background:radial-gradient(circle,rgba(56,189,248,.35),transparent 65%)}
-.glow-2{width:680px;height:680px;right:-260px;top:-120px;background:radial-gradient(circle,rgba(167,139,250,.32),transparent 65%)}
-.glow-3{width:700px;height:700px;left:35%;top:46%;background:radial-gradient(circle,rgba(110,231,183,.14),transparent 68%)}
+/* airy background */
+.bg-deco{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden}
+.bg-deco .orb{position:absolute;border-radius:50%;filter:blur(100px);opacity:.55}
+.bg-deco .o1{width:680px;height:520px;left:-180px;top:-240px;background:radial-gradient(circle,rgba(56,189,248,.35),transparent 66%)}
+.bg-deco .o2{width:640px;height:520px;right:-220px;top:-160px;background:radial-gradient(circle,rgba(139,92,246,.26),transparent 66%)}
+.bg-deco .o3{width:700px;height:520px;left:32%;top:58%;background:radial-gradient(circle,rgba(16,185,129,.18),transparent 68%)}
+.bg-deco .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(15,23,42,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(15,23,42,.04) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 78% 60% at 50% 0%,#000 25%,transparent 78%);-webkit-mask-image:radial-gradient(ellipse 78% 60% at 50% 0%,#000 25%,transparent 78%)}
 
 .container{width:min(1180px,calc(100% - 40px));margin:0 auto}
 
 /* nav */
-.nav{
-  position:sticky;top:0;z-index:50;
-  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-  background:rgba(6,7,11,.72);
-  border-bottom:1px solid var(--line);
-}
-.nav-in{display:flex;align-items:center;justify-content:space-between;height:62px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em;font-size:17px}
-.brand-mark{width:30px;height:30px;border-radius:9px;background:var(--grad);display:grid;place-items:center;color:#06121d;font-size:13px;font-weight:900;letter-spacing:-.02em}
-.brand small{font-weight:500;color:var(--dim);font-size:11px;letter-spacing:.14em;margin-left:2px}
-.nav-links{display:flex;align-items:center;gap:26px;font-size:13.5px;color:var(--muted)}
+.nav{position:sticky;top:0;z-index:60;background:rgba(247,249,252,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid rgba(226,232,240,.9)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:17px;letter-spacing:-.01em}
+.brand-mark{width:32px;height:32px;border-radius:10px;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:14px;font-weight:900;box-shadow:0 8px 20px -10px rgba(2,132,199,.7)}
+.brand small{font-weight:600;color:var(--dim);font-size:11px;letter-spacing:.13em;margin-left:2px}
+.nav-links{display:flex;align-items:center;gap:26px;font-size:14px;color:var(--muted);font-weight:500}
 .nav-links a{transition:color .2s}
-.nav-links a:hover{color:var(--text)}
-.btn{
-  display:inline-flex;align-items:center;gap:8px;border-radius:12px;
-  padding:10px 18px;font-size:14px;font-weight:650;border:1px solid var(--line-2);
-  color:var(--text);background:var(--panel-2);transition:all .22s ease;
-}
-.btn:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.32);background:rgba(255,255,255,.09)}
-.btn-primary{background:var(--grad);color:#05121c;border:none;box-shadow:0 8px 30px -8px rgba(56,189,248,.65)}
-.btn-primary:hover{box-shadow:0 12px 36px -6px rgba(56,189,248,.8);background:var(--grad)}
+.nav-links a:hover{color:var(--blue)}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:10px 18px;font-size:14px;font-weight:650;border:1px solid var(--line-2);color:var(--ink);background:#fff;transition:all .22s ease;box-shadow:0 2px 8px rgba(15,23,42,.04)}
+.btn:hover{transform:translateY(-1px);border-color:#b9c5d8;box-shadow:0 10px 24px -14px rgba(15,23,42,.35)}
+.btn-primary{background:#0b1220;color:#fff;border-color:#0b1220;box-shadow:0 12px 26px -14px rgba(15,23,42,.7)}
+.btn-primary:hover{background:#111c33;border-color:#111c33}
+.btn-blue{background:linear-gradient(100deg,#0284c7,#4f46e5);color:#fff;border:none;box-shadow:0 12px 26px -14px rgba(2,132,199,.75)}
+.btn-blue:hover{box-shadow:0 16px 32px -12px rgba(2,132,199,.85)}
 .btn-sm{padding:8px 14px;font-size:13px;border-radius:10px}
-.nav .btn{white-space:nowrap}
 
 /* hero */
-.hero{padding:92px 0 48px;position:relative;text-align:center}
-.eyebrow{
-  display:inline-flex;align-items:center;gap:9px;
-  font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:#b9c4d8;
-  border:1px solid var(--line-2);background:rgba(255,255,255,.04);
-  padding:7px 15px;border-radius:999px;margin-bottom:26px;
-}
-.pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 rgba(110,231,183,.6);animation:pulse 2.2s infinite}
-@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(110,231,183,0)}100%{box-shadow:0 0 0 0 rgba(110,231,183,0)}}
-h1.hero-title{
-  font-size:clamp(38px,7vw,78px);line-height:1.08;font-weight:850;letter-spacing:-.035em;
-  margin-bottom:24px;
-}
+.hero{padding:70px 0 24px;text-align:center;position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#475569;font-weight:650;border:1px solid #dbe3ef;background:rgba(255,255,255,.8);padding:7px 16px;border-radius:999px;margin-bottom:24px;box-shadow:0 6px 18px -12px rgba(15,23,42,.25)}
+.pulse-dot{width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 0 0 rgba(16,185,129,.55);animation:pulse 2.2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+h1.hero-title{font-size:clamp(38px,6.2vw,72px);line-height:1.08;font-weight:900;letter-spacing:-.04em;margin-bottom:22px;color:#0b1220}
 .grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lede{max-width:730px;margin:0 auto 34px;color:var(--muted);font-size:clamp(15px,1.7vw,18.5px);line-height:1.85}
-.hero-cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:30px}
-.install{
-  display:inline-flex;align-items:center;gap:12px;max-width:100%;
-  background:rgba(255,255,255,.04);border:1px solid var(--line);
-  border-radius:13px;padding:11px 14px 11px 18px;font-family:var(--mono);font-size:13px;color:#cbd5e1;
-}
-.install .prompt{color:var(--mint)}
-.install code{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(62vw,480px)}
-.copy-btn{
-  border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:var(--muted);
-  font-size:11.5px;padding:4px 9px;border-radius:7px;transition:all .2s;flex-shrink:0;
-}
-.copy-btn:hover{color:var(--text);border-color:rgba(255,255,255,.35)}
-.copy-btn.copied{color:var(--mint);border-color:rgba(110,231,183,.5)}
+.lede{max-width:760px;margin:0 auto 30px;color:var(--muted);font-size:clamp(15.5px,1.6vw,18.5px);line-height:1.85}
+.hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.hero-meta{display:flex;justify-content:center;gap:26px;flex-wrap:wrap;margin-top:22px;font-size:13px;color:var(--dim)}
+.hero-meta span{display:inline-flex;align-items:center;gap:7px}
+.hero-meta b{color:var(--ink-soft);font-weight:700}
 
-.stats{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:900px;margin:52px auto 0;
-}
-.stat{
-  border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));
-  border-radius:16px;padding:20px 14px;text-align:center;position:relative;overflow:hidden;
-}
-.stat::before{content:"";position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,rgba(56,189,248,.55),transparent)}
-.stat b{display:block;font-size:28px;font-weight:800;letter-spacing:-.02em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.stat span{font-size:12px;color:var(--dim);letter-spacing:.04em}
+/* hero video */
+.video-shell{max-width:1060px;margin:44px auto 0;position:relative;padding:12px;border-radius:28px;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.6));border:1px solid rgba(226,232,240,.95);box-shadow:var(--shadow-lg);backdrop-filter:blur(8px)}
+.video-frame{position:relative;border-radius:18px;overflow:hidden;background:#eaf1fa;aspect-ratio:16/9}
+.video-frame video{display:block;width:100%;height:100%;object-fit:cover}
+.video-badge{position:absolute;top:14px;left:14px;display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:#0f172a;background:rgba(255,255,255,.85);border:1px solid rgba(226,232,240,.95);padding:5px 10px;border-radius:999px;backdrop-filter:blur(8px);box-shadow:0 4px 12px rgba(15,23,42,.08)}
+.video-badge i{width:7px;height:7px;border-radius:50%;background:#10b981;display:block}
+.video-toggle{position:absolute;right:14px;bottom:14px;border:1px solid rgba(255,255,255,.6);background:rgba(15,23,42,.62);color:#fff;font-size:12px;padding:6px 12px;border-radius:999px;backdrop-filter:blur(8px);transition:all .2s}
+.video-toggle:hover{background:rgba(15,23,42,.82)}
+.video-cap{margin-top:14px;font-size:13px;color:var(--dim);text-align:center}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:920px;margin:38px auto 0}
+.stat{border:1px solid var(--line);background:rgba(255,255,255,.8);border-radius:16px;padding:18px 12px;text-align:center;box-shadow:0 10px 26px -22px rgba(15,23,42,.35)}
+.stat b{display:block;font-size:28px;font-weight:850;letter-spacing:-.02em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.25}
+.stat span{font-size:12.5px;color:var(--dim);letter-spacing:.02em}
 
 /* sections */
-.section{padding:96px 0;position:relative}
-.section-head{max-width:760px;margin-bottom:46px}
+.section{padding:90px 0;position:relative}
+.section.tight{padding:64px 0}
+.section-head{max-width:780px;margin-bottom:42px}
 .section-head.center{margin-left:auto;margin-right:auto;text-align:center}
-.kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--sky);margin-bottom:12px}
-h2.section-title{font-size:clamp(27px,4vw,42px);line-height:1.18;font-weight:800;letter-spacing:-.025em;margin-bottom:14px}
+.kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--blue);font-weight:700;margin-bottom:12px}
+h2.section-title{font-size:clamp(28px,3.8vw,42px);line-height:1.16;font-weight:850;letter-spacing:-.03em;margin-bottom:14px}
 .section-sub{color:var(--muted);font-size:15.5px;line-height:1.85}
+.reveal{opacity:1;transform:none;animation:rise .7s cubic-bezier(.2,.7,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
 
-/* reveal */
-.reveal{opacity:1;transform:none;animation:rise .75s cubic-bezier(.2,.7,.3,1) both}
-@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-
-/* device strip */
-.devices{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:34px}
-.device-chip{
-  display:inline-flex;align-items:center;gap:9px;padding:9px 16px;border-radius:999px;
-  border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:13px;color:#c7d0df;
-}
-.device-chip svg{width:16px;height:16px;stroke:var(--sky);fill:none;stroke-width:1.6}
-
-/* why grid */
+/* overview cards */
 .why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:26px}
-.card{
-  border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:26px;
-  transition:all .3s ease;position:relative;overflow:hidden;
-}
-.card:hover{border-color:var(--line-2);transform:translateY(-3px);background:var(--panel-2)}
-.card-tag{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;margin-bottom:12px}
-.card h3{font-size:18px;margin-bottom:10px;font-weight:750}
+.card{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:24px;transition:all .28s ease;box-shadow:0 14px 34px -30px rgba(15,23,42,.35)}
+.card:hover{border-color:#cbd6e8;transform:translateY(-3px);box-shadow:var(--shadow)}
+.card-tag{font-family:var(--mono);font-size:11px;letter-spacing:.15em;color:var(--dim);text-transform:uppercase;margin-bottom:10px;font-weight:600}
+.card h3{font-size:18px;margin-bottom:8px;font-weight:780;letter-spacing:-.01em}
 .card p{font-size:14px;color:var(--muted);line-height:1.8}
-.card.accent{border-color:rgba(56,189,248,.35);background:linear-gradient(180deg,rgba(56,189,248,.075),rgba(167,139,250,.03))}
-.card.accent .card-tag{color:var(--sky)}
-table.compare{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:14px;background:var(--panel)}
-table.compare th,table.compare td{padding:14px 18px;text-align:left;border-bottom:1px solid var(--line)}
+.card.accent{border-color:rgba(125,211,252,.8);background:linear-gradient(180deg,#f2faff,#ffffff)}
+.card.accent .card-tag{color:var(--blue)}
+table.compare{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:14px;background:#fff;box-shadow:0 14px 34px -30px rgba(15,23,42,.35)}
+table.compare th,table.compare td{padding:13px 18px;text-align:left;border-bottom:1px solid var(--line)}
 table.compare tr:last-child td{border-bottom:none}
-table.compare th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600;background:rgba(255,255,255,.03)}
+table.compare th{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);font-weight:700;background:#f1f5fb}
 table.compare td:first-child{color:var(--muted)}
-table.compare td.mua{color:var(--text);font-weight:600;background:rgba(56,189,248,.055)}
-table.compare th.mua{color:var(--sky);background:rgba(56,189,248,.075)}
+table.compare td.mua{color:var(--ink);font-weight:650;background:rgba(2,132,199,.05)}
+table.compare th.mua{color:var(--blue);background:rgba(2,132,199,.08)}
 
 /* architecture */
-.arch-wrap{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.9fr);gap:22px;align-items:stretch}
-.arch-stage{
-  border:1px solid var(--line);border-radius:22px;overflow:hidden;position:relative;
-  background:radial-gradient(ellipse 90% 80% at 50% 10%,rgba(56,189,248,.08),transparent 60%),#080b12;
-  min-height:460px;display:flex;flex-direction:column;
-}
-.arch-toolbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.1em}
+.arch-wrap{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.9fr);gap:20px;align-items:stretch}
+.arch-stage{border:1px solid var(--line);border-radius:22px;overflow:hidden;background:radial-gradient(ellipse 90% 80% at 50% 8%,rgba(56,189,248,.1),transparent 62%),#fff;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:460px}
+.arch-toolbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.08em}
 .zoom-btns{display:flex;gap:6px}
-.zoom-btns button{
-  width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);
-  color:var(--muted);font-size:14px;line-height:1;transition:all .2s;
-}
-.zoom-btns button:hover{color:var(--text);border-color:var(--line-2)}
+.zoom-btns button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:14px;line-height:1;transition:all .2s}
+.zoom-btns button:hover{color:var(--ink);border-color:var(--line-2);background:#f8fafc}
 .svg-scroll{overflow:auto;flex:1;display:flex;align-items:center}
 #archSvg{width:100%;height:auto;min-width:720px;display:block;cursor:grab;user-select:none;touch-action:none}
 #archSvg.dragging{cursor:grabbing}
 .hotspot{cursor:pointer;outline:none}
-.hotspot .node-box{transition:all .28s cubic-bezier(.2,.7,.3,1)}
+.hotspot .node-box{transition:filter .25s ease}
 .hotspot:hover .node-box,.hotspot:focus-visible .node-box,.hotspot.is-active .node-box{filter:url(#nodeGlow)}
-.hotspot.is-active .node-stroke{stroke-width:2.4}
-.edge{fill:none;stroke:rgba(154,164,183,.38);stroke-width:1.7;stroke-dasharray:5 9;animation:dashMove 1.5s linear infinite}
-.edge.highlighted{stroke:rgba(56,189,248,.95);stroke-width:2.4;filter:drop-shadow(0 0 6px rgba(56,189,248,.65));animation-duration:.6s}
-.edge.feedback{stroke:rgba(167,139,250,.65);stroke-dasharray:4 8;animation-duration:2.2s}
-.edge.loop-base{stroke:rgba(56,189,248,.7)}
+.edge{fill:none;stroke:#a9b7cc;stroke-width:1.7;stroke-dasharray:5 9;animation:dashMove 1.5s linear infinite}
+.edge.highlighted{stroke:#0284c7;stroke-width:2.4;filter:drop-shadow(0 2px 5px rgba(2,132,199,.35));animation-duration:.6s}
+.edge.feedback{stroke:#a78bfa;stroke-dasharray:4 8;animation-duration:2.2s}
 @keyframes dashMove{to{stroke-dashoffset:-56}}
-.packet{fill:#7dd3fc;filter:drop-shadow(0 0 5px rgba(56,189,248,.95))}
-.packet.p2{fill:#6ee7b7}.packet.p3{fill:#c4b5fd}
-.arch-panel{
-  border:1px solid var(--line);border-radius:22px;background:var(--panel);padding:24px;
-  display:flex;flex-direction:column;gap:16px;min-height:460px;
-}
+.packet{fill:#0284c7;filter:drop-shadow(0 0 5px rgba(2,132,199,.8))}
+.packet.p2{fill:#059669}.packet.p3{fill:#7c3aed}
+.arch-panel{border:1px solid var(--line);border-radius:22px;background:#fff;padding:24px;display:flex;flex-direction:column;gap:16px;min-height:460px;box-shadow:var(--shadow)}
 .panel-tabs{display:flex;flex-wrap:wrap;gap:8px}
-.panel-tab{
-  border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);
-  padding:7px 12px;border-radius:9px;font-size:12.5px;transition:all .2s;
-}
-.panel-tab:hover{color:var(--text);border-color:var(--line-2)}
-.panel-tab.is-active{color:#06121d;background:var(--grad);border-color:transparent;font-weight:700}
-.panel-body h3{font-size:21px;font-weight:780;line-height:1.35;margin-bottom:10px;letter-spacing:-.01em}
+.panel-tab{border:1px solid var(--line);background:#f8fafc;color:var(--muted);padding:7px 12px;border-radius:9px;font-size:12.5px;font-weight:550;transition:all .2s}
+.panel-tab:hover{color:var(--ink);border-color:var(--line-2)}
+.panel-tab.is-active{color:#fff;background:linear-gradient(100deg,#0284c7,#4f46e5);border-color:transparent;font-weight:700;box-shadow:0 8px 18px -10px rgba(2,132,199,.7)}
+.panel-body h3{font-size:21px;font-weight:820;line-height:1.35;margin-bottom:10px;letter-spacing:-.015em}
 .panel-body .copy{font-size:14px;color:var(--muted);line-height:1.85;margin-bottom:14px}
 .panel-body ul{list-style:none;display:flex;flex-direction:column;gap:9px}
-.panel-body li{font-size:13px;color:#c3ccdb;padding-left:18px;position:relative;line-height:1.65}
-.panel-body li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:2px;background:var(--sky)}
-.panel-fade{animation:panelIn .32s cubic-bezier(.2,.7,.3,1)}
+.panel-body li{font-size:13px;color:#334155;padding-left:18px;position:relative;line-height:1.65}
+.panel-body li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:2px;background:var(--blue)}
+.panel-fade{animation:panelIn .3s cubic-bezier(.2,.7,.3,1)}
 @keyframes panelIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .panel-hint{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:auto;line-height:1.7}
 
 /* safety */
 .safety-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:start}
 .policy-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.policy-card{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:16px}
-.policy-card b{display:block;font-size:13.5px;margin-bottom:5px}
+.policy-card{border:1px solid var(--line);background:#fff;border-radius:14px;padding:16px;box-shadow:0 10px 26px -26px rgba(15,23,42,.35)}
+.policy-card b{display:block;font-size:13.5px;margin-bottom:5px;color:var(--ink)}
 .policy-card span{font-size:12.5px;color:var(--muted);line-height:1.65;display:block}
-.sandbox{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#080b12}
-.sandbox-head{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:var(--dim)}
-.sandbox-head i{width:8px;height:8px;border-radius:50%;background:var(--rose);display:block}
+.sandbox{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#0b1220;box-shadow:var(--shadow-lg)}
+.sandbox-head{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.09);font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:#94a3b8}
+.sandbox-head i{width:9px;height:9px;border-radius:50%;background:#fb7185;display:block}
 .sandbox-body{padding:16px}
 .try-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.try-btn{
-  border:1px solid var(--line);background:rgba(255,255,255,.04);color:#d5dcea;
-  padding:7px 11px;border-radius:9px;font-size:12.5px;transition:all .2s;
-}
-.try-btn:hover{border-color:var(--line-2);background:rgba(255,255,255,.08)}
-.try-btn.is-active{background:var(--grad);color:#06121d;border-color:transparent;font-weight:700}
-.sandbox pre{
-  font-family:var(--mono);font-size:12px;line-height:1.7;color:#a8c4e0;
-  background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:11px;
-  padding:13px 15px;overflow-x:auto;white-space:pre;
-}
+.try-btn{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#dbe4f0;padding:7px 11px;border-radius:9px;font-size:12.5px;transition:all .2s}
+.try-btn:hover{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.1)}
+.try-btn.is-active{background:linear-gradient(100deg,#38bdf8,#818cf8);color:#06121d;border-color:transparent;font-weight:700}
+.sandbox pre{font-family:var(--mono);font-size:12px;line-height:1.7;color:#a8c4e0;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:11px;padding:13px 15px;overflow-x:auto;white-space:pre}
 .verdict{margin-top:13px;border-radius:12px;padding:13px 15px;font-size:13px;display:none;border:1px solid transparent}
 .verdict.show{display:block;animation:panelIn .28s ease}
-.verdict.allow{background:rgba(110,231,183,.08);border-color:rgba(110,231,183,.35);color:#b5f5df}
-.verdict.confirm{background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.35);color:#fde4a2}
-.verdict.deny{background:rgba(251,113,133,.08);border-color:rgba(251,113,133,.35);color:#ffc2cc}
+.verdict.allow{background:rgba(16,185,129,.12);border-color:rgba(52,211,153,.35);color:#a7f3d0}
+.verdict.confirm{background:rgba(245,158,11,.12);border-color:rgba(251,191,36,.35);color:#fde68a}
+.verdict.deny{background:rgba(244,63,94,.12);border-color:rgba(251,113,133,.35);color:#fecdd3}
 .verdict b{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.12em;margin-bottom:3px}
-.verdict small{display:block;margin-top:6px;opacity:.75;font-size:11.5px}
+.verdict small{display:block;margin-top:6px;opacity:.8;font-size:11.5px}
 
-/* code section */
-.code-shell{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#080b12}
-.tabbar{display:flex;align-items:center;gap:4px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.tab-btn{border:none;background:transparent;color:var(--dim);font-family:var(--mono);font-size:12px;padding:7px 12px;border-radius:8px;transition:all .2s}
-.tab-btn:hover{color:var(--text)}
-.tab-btn.is-active{background:rgba(255,255,255,.07);color:var(--text)}
+/* code */
+.code-shell{border:1px solid #1e293b;border-radius:20px;overflow:hidden;background:#0b1220;box-shadow:var(--shadow-lg)}
+.tabbar{display:flex;align-items:center;gap:4px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.09);flex-wrap:wrap}
+.tab-btn{border:none;background:transparent;color:#64748b;font-family:var(--mono);font-size:12px;padding:7px 12px;border-radius:8px;transition:all .2s}
+.tab-btn:hover{color:#e2e8f0}
+.tab-btn.is-active{background:rgba(255,255,255,.09);color:#f1f5f9}
 .tabbar .copy-btn{margin-left:auto}
+.copy-btn{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#94a3b8;font-size:11.5px;padding:4px 9px;border-radius:7px;transition:all .2s;flex-shrink:0}
+.copy-btn:hover{color:#fff;border-color:rgba(255,255,255,.35)}
+.copy-btn.copied{color:#6ee7b7;border-color:rgba(110,231,183,.5)}
 .code-pane{display:none;padding:20px 22px;overflow-x:auto}
 .code-pane.is-active{display:block;animation:panelIn .28s ease}
 .code-pane pre{font-family:var(--mono);font-size:12.8px;line-height:1.85;color:#c9d7e8;white-space:pre}
 .c-comment{color:#61708a}.c-key{color:#c4b5fd}.c-str{color:#86efac}.c-fn{color:#7dd3fc}.c-num{color:#fbbf24}
 
+/* news */
+.news-list{border-top:1px solid var(--line)}
+.news-item{display:grid;grid-template-columns:120px 1fr;gap:18px;padding:16px 4px;border-bottom:1px solid var(--line);align-items:baseline}
+.news-date{font-family:var(--mono);font-size:12px;color:var(--dim);letter-spacing:.02em}
+.news-text{font-size:14.5px;color:#334155;line-height:1.7}
+.news-text b{color:var(--ink);font-weight:700}
+.news-text .tag-new{display:inline-block;font-size:10.5px;font-weight:700;color:#0369a1;background:#e0f2fe;border:1px solid #bae6fd;padding:1px 7px;border-radius:999px;margin-right:8px;vertical-align:1px}
+
 /* roadmap */
 .roadmap{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
-.road-item{border:1px solid var(--line);border-radius:16px;padding:20px 16px;background:var(--panel);position:relative}
-.road-item::before{content:"";position:absolute;top:0;left:16px;right:16px;height:2px;background:var(--grad);opacity:.65;border-radius:2px}
-.road-num{font-family:var(--mono);font-size:11px;color:var(--sky);letter-spacing:.14em;margin-bottom:10px}
-.road-item b{display:block;font-size:14px;margin-bottom:6px}
+.road-item{border:1px solid var(--line);border-radius:16px;padding:18px 16px;background:#fff;position:relative;box-shadow:0 12px 30px -28px rgba(15,23,42,.35)}
+.road-item::before{content:"";position:absolute;top:0;left:16px;right:16px;height:2px;background:var(--grad);opacity:.7;border-radius:2px}
+.road-num{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.14em;margin-bottom:9px;font-weight:700}
+.road-item b{display:block;font-size:14px;margin-bottom:5px}
 .road-item span{font-size:12px;color:var(--muted);line-height:1.65;display:block}
 
 /* footer */
-footer{border-top:1px solid var(--line);padding:44px 0 56px;margin-top:40px}
+footer{border-top:1px solid var(--line);padding:40px 0 56px;margin-top:30px;background:rgba(255,255,255,.5)}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
 .foot-left{font-size:13px;color:var(--dim);line-height:1.8}
-.foot-left b{color:var(--text);font-weight:650}
+.foot-left b{color:var(--ink);font-weight:700}
 .foot-links{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
-.foot-links a:hover{color:var(--text)}
+.foot-links a:hover{color:var(--blue)}
 
-/* responsive */
 @media (max-width:980px){
   .arch-wrap,.safety-grid{grid-template-columns:1fr}
   .why-grid{grid-template-columns:1fr}
@@ -283,27 +227,24 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;margin-top:40px}
 }
 @media (max-width:640px){
   .container{width:calc(100% - 28px)}
-  .hero{padding:62px 0 26px}
-  .stats{grid-template-columns:repeat(2,1fr);margin-top:38px}
-  .section{padding:64px 0}
+  .hero{padding:48px 0 16px}
+  .stats{grid-template-columns:repeat(2,1fr);margin-top:30px}
+  .section{padding:62px 0}
   .policy-cards{grid-template-columns:1fr}
   .roadmap{grid-template-columns:1fr}
   table.compare{font-size:12.5px}
   table.compare th,table.compare td{padding:10px 11px}
-  .install{width:100%;justify-content:flex-start}
-  .install code{max-width:52vw}
+  .news-item{grid-template-columns:1fr;gap:4px}
+  .video-shell{padding:8px;border-radius:20px}
+  .video-badge{font-size:9px;padding:4px 8px;left:10px;top:10px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
-  .reveal{opacity:1;transform:none}
 }
 </style>
 </head>
 <body>
-<div class="bg-grid"></div>
-<div class="glow glow-1"></div>
-<div class="glow glow-2"></div>
-<div class="glow glow-3"></div>
+<div class="bg-deco"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grid"></div></div>
 
 <header class="nav">
   <div class="container nav-in">
@@ -311,11 +252,11 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;margin-top:40px}
       <span class="brand-mark">M</span> MUA <small>MACHINE USE AGENT</small>
     </a>
     <nav class="nav-links">
-      <a href="#why">为什么</a>
-      <a href="#architecture">架构</a>
-      <a href="#safety">安全</a>
-      <a href="#code">代码</a>
-      <a href="#roadmap">路线图</a>
+      <a href="#overview">Overview</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#safety">Safety</a>
+      <a href="#code">Quickstart</a>
+      <a href="#news">News</a>
     </nav>
     <a class="btn btn-sm btn-primary" href="https://github.com/eust-w/machine-use-agent" target="_blank" rel="noopener">
       <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
@@ -325,40 +266,43 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;margin-top:40px}
 </header>
 
 <main id="top">
-  <!-- HERO -->
   <section class="hero container">
-    <div class="eyebrow"><span class="pulse-dot"></span> OPEN SOURCE · LAYERED · SAFETY-FIRST</div>
-    <h1 class="hero-title">让 AI 不只聊天<br><span class="grad-text">而是安全地操作任意机器</span></h1>
-    <p class="lede">
-      MUA（Machine Use Agent，机器操作代理）把「感知 → 规划 → 安全闸门 → 执行 → 校验」做成统一、可插拔的闭环。
-      无论桌面软件、Web、手机还是机器人，同一套动作语言与护栏，让 Agent 真正动手做事，而且可控、可审计、可扩展。
-    </p>
+    <div class="eyebrow"><span class="pulse-dot"></span>OPEN SOURCE · MACHINE USE AGENT</div>
+    <h1 class="hero-title">让 AI 不只是聊天<br><span class="grad-text">而是安全地操作任意机器</span></h1>
+    <p class="lede">MUA（Machine Use Agent，机器操作代理）把「感知 → 规划 → 安全闸门 → 执行 → 校验」做成统一、可插拔的闭环。桌面、Web、手机、机器人，同一套动作语言与护栏 —— 让 Agent 真正动手做事，而且可控、可审计、可扩展。</p>
     <div class="hero-cta">
-      <a class="btn btn-primary" href="https://github.com/eust-w/machine-use-agent" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+      <a class="btn btn-blue" href="https://github.com/eust-w/machine-use-agent" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
       <a class="btn" href="#architecture">探索架构</a>
       <a class="btn" href="wechat-article.html">公众号文章</a>
     </div>
-    <div class="install">
-      <span class="prompt">$</span>
-      <code id="installCmd">git clone https://github.com/eust-w/machine-use-agent.git</code>
-      <button class="copy-btn" data-copy="git clone https://github.com/eust-w/machine-use-agent.git">复制</button>
+    <div class="hero-meta">
+      <span><b>MIT</b> 开源协议</span>
+      <span><b>Python 3.10+</b></span>
+      <span><b>零重依赖</b>离线 Demo</span>
+      <span><b>14</b> 单元测试</span>
     </div>
+
+    <div class="video-shell reveal">
+      <div class="video-frame">
+        <video id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="assets/mua-poster.jpg" aria-label="MUA 14 秒演示视频：闭环、安全闸门与终端 Demo">
+          <source src="assets/mua-demo.mp4" type="video/mp4">
+        </video>
+        <div class="video-badge"><i></i>14s · MUA DEMO</div>
+        <button class="video-toggle" id="videoToggle" type="button">暂停</button>
+      </div>
+    </div>
+    <p class="video-cap">14 秒看懂 MUA：五步闭环 · 安全闸门 · 终端 Demo</p>
+
     <div class="stats">
-      <div class="stat"><b data-count="5">5</b><span>核心分层</span></div>
-      <div class="stat"><b data-count="13">13</b><span>统一动作类型</span></div>
-      <div class="stat"><b data-count="4">4</b><span>可接入机器类型</span></div>
-      <div class="stat"><b data-count="14">14</b><span>单元测试全通过</span></div>
-    </div>
-    <div class="devices">
-      <span class="device-chip"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Desktop</span>
-      <span class="device-chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Web</span>
-      <span class="device-chip"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Mobile</span>
-      <span class="device-chip"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="10" rx="2"/><path d="M12 8V4M9 13h.01M15 13h.01"/></svg>Robot</span>
+      <div class="stat"><b>5</b><span>核心分层</span></div>
+      <div class="stat"><b>13</b><span>统一动作类型</span></div>
+      <div class="stat"><b>4</b><span>可接入机器类型</span></div>
+      <div class="stat"><b>14</b><span>单元测试全通过</span></div>
     </div>
   </section>
 
-  <!-- WHY -->
-  <section class="section container" id="why">
+  <!-- OVERVIEW -->
+  <section class="section container" id="overview">
     <div class="section-head reveal">
       <p class="kicker">WHY MUA</p>
       <h2 class="section-title">CUA 只是开始，<span class="grad-text">机器远不止浏览器</span></h2>
@@ -399,7 +343,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;margin-top:40px}
     <div class="section-head reveal">
       <p class="kicker">INTERACTIVE ARCHITECTURE</p>
       <h2 class="section-title">五步闭环：<span class="grad-text">看 → 想 → 守 → 做 → 验</span></h2>
-      <p class="section-sub">点击图中的模块或右侧标签，查看每一层在做什么；滚轮/按钮缩放，拖拽平移，流动的光点代表一次动作在闭环中的传递。</p>
+      <p class="section-sub">点击图中的模块或右侧标签，查看每一层在做什么；支持缩放与拖拽平移，流动的光点代表一次动作在闭环中的传递。</p>
     </div>
 
     <div class="arch-wrap reveal">
@@ -415,27 +359,14 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;margin-top:40px}
         <div class="svg-scroll">
           <svg id="archSvg" viewBox="0 0 1200 560" role="img" aria-label="MUA 架构闭环图：任务输入到规划器、安全闸门、执行器、机器与感知，形成反馈闭环并写入审计日志">
             <defs>
-              <linearGradient id="gradMint" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#38bdf8"/>
-              </linearGradient>
-              <linearGradient id="gradViolet" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/>
-              </linearGradient>
-              <linearGradient id="gradPanel" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#131a28"/><stop offset="1" stop-color="#0b1019"/>
-              </linearGradient>
+              <linearGradient id="gradMint" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#059669"/><stop offset="1" stop-color="#0284c7"/></linearGradient>
+              <linearGradient id="gradViolet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0284c7"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
               <filter id="nodeGlow" x="-30%" y="-30%" width="160%" height="160%">
-                <feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#38bdf8" flood-opacity=".55"/>
+                <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0284c7" flood-opacity=".28"/>
               </filter>
-              <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M0 0L10 5L0 10z" fill="rgba(154,164,183,.65)"/>
-              </marker>
-              <marker id="arrowSky" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M0 0L10 5L0 10z" fill="#38bdf8"/>
-              </marker>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker>
             </defs>
 
-            <!-- edges -->
             <g id="edgeLayer">
               <path class="edge" data-route="planner" d="M250 108 C 320 108, 345 200, 405 232" marker-end="url(#arrow)"/>
               <path class="edge" data-route="planner safety" d="M510 296 L 600 296" marker-end="url(#arrow)"/>
@@ -446,90 +377,78 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;margin-top:40px}
               <path class="edge" data-route="safety" d="M705 360 L 720 438" marker-end="url(#arrow)"/>
             </g>
 
-            <!-- animated loop base (invisible-ish) -->
             <path id="packetLoop" d="M405 300 C 470 300, 540 296, 600 296 L 810 296 L 880 296 L 1000 296 L 1000 170 C 1000 100, 940 112, 880 112 C 860 240, 820 470, 540 476 C 470 476, 440 400, 410 362 C 385 340, 380 310, 405 300" fill="none" stroke="none"/>
 
-            <!-- Task -->
             <g>
-              <rect x="60" y="76" width="190" height="64" rx="14" fill="url(#gradPanel)" stroke="rgba(255,255,255,.14)"/>
-              <text x="155" y="104" text-anchor="middle" fill="#f3f5fa" font-family="Inter,-apple-system,sans-serif" font-size="14" font-weight="700">TASK</text>
-              <text x="155" y="124" text-anchor="middle" fill="#8b96aa" font-family="ui-monospace,Menlo,monospace" font-size="10.5">user goal</text>
+              <rect x="60" y="76" width="190" height="64" rx="14" fill="#f8fafc" stroke="#dbe3ef"/>
+              <text x="155" y="104" text-anchor="middle" fill="#0f172a" font-family="Inter,-apple-system,sans-serif" font-size="14" font-weight="700">TASK</text>
+              <text x="155" y="124" text-anchor="middle" fill="#64748b" font-family="ui-monospace,Menlo,monospace" font-size="10.5">user goal</text>
             </g>
 
-            <!-- Planner -->
             <g class="hotspot" data-key="planner" tabindex="0" role="button" aria-label="规划层 Planner">
-              <rect class="node-box" x="300" y="230" width="210" height="130" rx="18" fill="url(#gradPanel)"/>
-              <rect class="node-stroke" x="300" y="230" width="210" height="130" rx="18" fill="none" stroke="url(#gradMint)" stroke-width="1.8"/>
-              <text x="322" y="263" fill="#6ee7b7" font-family="ui-monospace,Menlo,monospace" font-size="10.5" letter-spacing="1.4">PLANNER</text>
-              <text x="322" y="292" fill="#f3f5fa" font-family="Inter,-apple-system,sans-serif" font-size="16" font-weight="700">LLM 规划</text>
-              <text x="322" y="316" fill="#8b96aa" font-family="Inter,-apple-system,sans-serif" font-size="11.5">观察 + 历史 → 一个 Action</text>
-              <text x="322" y="336" fill="#5f6b80" font-family="ui-monospace,Menlo,monospace" font-size="10">JSON · expected · risk</text>
+              <rect class="node-box" x="300" y="230" width="210" height="130" rx="18" fill="#ffffff" stroke="#dbe3ef"/>
+              <rect x="300" y="230" width="210" height="130" rx="18" fill="none" stroke="url(#gradMint)" stroke-width="1.8"/>
+              <text x="322" y="263" fill="#0284c7" font-family="ui-monospace,Menlo,monospace" font-size="10.5" letter-spacing="1.4">PLANNER</text>
+              <text x="322" y="292" fill="#0f172a" font-family="Inter,-apple-system,sans-serif" font-size="16" font-weight="700">LLM 规划</text>
+              <text x="322" y="316" fill="#64748b" font-family="Inter,-apple-system,sans-serif" font-size="11.5">观察 + 历史 → 一个 Action</text>
+              <text x="322" y="336" fill="#94a3b8" font-family="ui-monospace,Menlo,monospace" font-size="10">JSON · expected · risk</text>
             </g>
 
-            <!-- Action capsule -->
             <g>
-              <rect x="530" y="128" width="128" height="36" rx="18" fill="rgba(56,189,248,.08)" stroke="rgba(56,189,248,.35)"/>
-              <text x="594" y="151" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace,Menlo,monospace" font-size="11">action.json</text>
+              <rect x="530" y="128" width="128" height="36" rx="18" fill="#eff8ff" stroke="#bae6fd"/>
+              <text x="594" y="151" text-anchor="middle" fill="#0369a1" font-family="ui-monospace,Menlo,monospace" font-size="11">action.json</text>
             </g>
 
-            <!-- Safety gate -->
             <g class="hotspot" data-key="safety" tabindex="0" role="button" aria-label="安全闸门 Safety Gate">
-              <rect class="node-box" x="600" y="226" width="210" height="140" rx="22" fill="url(#gradPanel)"/>
-              <rect class="node-stroke" x="600" y="226" width="210" height="140" rx="22" fill="none" stroke="url(#gradViolet)" stroke-width="1.8"/>
-              <path d="M705 246 L 730 258 V 284 C 730 304 717 318 705 324 C 693 318 680 304 680 284 V 258 Z" fill="rgba(167,139,250,.14)" stroke="#a78bfa" stroke-width="1.5"/>
-              <path d="M694 286 l 8 8 l 15 -17" fill="none" stroke="#c4b5fd" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <text x="742" y="266" fill="#c4b5fd" font-family="ui-monospace,Menlo,monospace" font-size="10.5" letter-spacing="1.4">GATE</text>
-              <text x="620" y="302" fill="#f3f5fa" font-family="Inter,-apple-system,sans-serif" font-size="16" font-weight="700">Safety Gate</text>
-              <text x="620" y="325" fill="#8b96aa" font-family="Inter,-apple-system,sans-serif" font-size="11.5">策略 · 风险分级 · 人工确认</text>
-              <text x="620" y="345" fill="#5f6b80" font-family="ui-monospace,Menlo,monospace" font-size="10">allow / confirm / deny</text>
+              <rect class="node-box" x="600" y="226" width="210" height="140" rx="22" fill="#ffffff" stroke="#dbe3ef"/>
+              <rect x="600" y="226" width="210" height="140" rx="22" fill="none" stroke="url(#gradViolet)" stroke-width="1.8"/>
+              <path d="M705 246 L 730 258 V 284 C 730 304 717 318 705 324 C 693 318 680 304 680 284 V 258 Z" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.5"/>
+              <path d="M694 286 l 8 8 l 15 -17" fill="none" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="742" y="266" fill="#7c3aed" font-family="ui-monospace,Menlo,monospace" font-size="10.5" letter-spacing="1.4">GATE</text>
+              <text x="620" y="302" fill="#0f172a" font-family="Inter,-apple-system,sans-serif" font-size="16" font-weight="700">Safety Gate</text>
+              <text x="620" y="325" fill="#64748b" font-family="Inter,-apple-system,sans-serif" font-size="11.5">策略 · 风险分级 · 人工确认</text>
+              <text x="620" y="345" fill="#94a3b8" font-family="ui-monospace,Menlo,monospace" font-size="10">allow / confirm / deny</text>
             </g>
 
-            <!-- Executor -->
             <g class="hotspot" data-key="executor" tabindex="0" role="button" aria-label="执行层 Executor">
-              <rect class="node-box" x="880" y="240" width="240" height="120" rx="18" fill="url(#gradPanel)"/>
-              <rect class="node-stroke" x="880" y="240" width="240" height="120" rx="18" fill="none" stroke="url(#gradMint)" stroke-width="1.8"/>
-              <text x="902" y="272" fill="#6ee7b7" font-family="ui-monospace,Menlo,monospace" font-size="10.5" letter-spacing="1.4">EXECUTOR</text>
-              <text x="902" y="300" fill="#f3f5fa" font-family="Inter,-apple-system,sans-serif" font-size="16" font-weight="700">GuardedExecutor</text>
-              <text x="902" y="323" fill="#8b96aa" font-family="Inter,-apple-system,sans-serif" font-size="11.5">拦截 · 审计日志 · 后端执行</text>
-              <text x="902" y="343" fill="#5f6b80" font-family="ui-monospace,Menlo,monospace" font-size="10">PyAutoGUI / Playwright / ADB</text>
+              <rect class="node-box" x="880" y="240" width="240" height="120" rx="18" fill="#ffffff" stroke="#dbe3ef"/>
+              <rect x="880" y="240" width="240" height="120" rx="18" fill="none" stroke="url(#gradMint)" stroke-width="1.8"/>
+              <text x="902" y="272" fill="#059669" font-family="ui-monospace,Menlo,monospace" font-size="10.5" letter-spacing="1.4">EXECUTOR</text>
+              <text x="902" y="300" fill="#0f172a" font-family="Inter,-apple-system,sans-serif" font-size="16" font-weight="700">GuardedExecutor</text>
+              <text x="902" y="323" fill="#64748b" font-family="Inter,-apple-system,sans-serif" font-size="11.5">拦截 · 审计日志 · 后端执行</text>
+              <text x="902" y="343" fill="#94a3b8" font-family="ui-monospace,Menlo,monospace" font-size="10">PyAutoGUI / Playwright / ADB</text>
             </g>
 
-            <!-- Machine -->
             <g class="hotspot" data-key="perception" tabindex="0" role="button" aria-label="机器与感知 Machine">
-              <rect class="node-box" x="880" y="56" width="240" height="114" rx="18" fill="url(#gradPanel)"/>
-              <rect class="node-stroke" x="880" y="56" width="240" height="114" rx="18" fill="none" stroke="rgba(110,231,183,.55)" stroke-width="1.8"/>
-              <text x="902" y="86" fill="#6ee7b7" font-family="ui-monospace,Menlo,monospace" font-size="10.5" letter-spacing="1.4">MACHINE · PERCEPTION</text>
-              <text x="902" y="114" fill="#f3f5fa" font-family="Inter,-apple-system,sans-serif" font-size="16" font-weight="700">设备与界面</text>
-              <text x="902" y="137" fill="#8b96aa" font-family="Inter,-apple-system,sans-serif" font-size="11.5">截图 · DOM / AX 树 · 文本</text>
-              <text x="902" y="157" fill="#5f6b80" font-family="ui-monospace,Menlo,monospace" font-size="10">Desktop · Web · Mobile · Robot</text>
+              <rect class="node-box" x="880" y="56" width="240" height="114" rx="18" fill="#ffffff" stroke="#dbe3ef"/>
+              <rect x="880" y="56" width="240" height="114" rx="18" fill="none" stroke="#a7f3d0" stroke-width="1.8"/>
+              <text x="902" y="86" fill="#059669" font-family="ui-monospace,Menlo,monospace" font-size="10.5" letter-spacing="1.4">MACHINE · PERCEPTION</text>
+              <text x="902" y="114" fill="#0f172a" font-family="Inter,-apple-system,sans-serif" font-size="16" font-weight="700">设备与界面</text>
+              <text x="902" y="137" fill="#64748b" font-family="Inter,-apple-system,sans-serif" font-size="11.5">截图 · DOM / AX 树 · 文本</text>
+              <text x="902" y="157" fill="#94a3b8" font-family="ui-monospace,Menlo,monospace" font-size="10">Desktop · Web · Mobile · Robot</text>
             </g>
 
-            <!-- Observation -->
             <g class="hotspot" data-key="perception" tabindex="0" role="button" aria-label="观测 Observation">
-              <rect class="node-box" x="300" y="430" width="240" height="92" rx="16" fill="url(#gradPanel)"/>
-              <rect class="node-stroke" x="300" y="430" width="240" height="92" rx="16" fill="none" stroke="rgba(167,139,250,.55)" stroke-width="1.8"/>
-              <text x="322" y="458" fill="#c4b5fd" font-family="ui-monospace,Menlo,monospace" font-size="10.5" letter-spacing="1.4">OBSERVATION</text>
-              <text x="322" y="484" fill="#f3f5fa" font-family="Inter,-apple-system,sans-serif" font-size="15" font-weight="700">屏幕状态摘要</text>
-              <text x="322" y="505" fill="#8b96aa" font-family="Inter,-apple-system,sans-serif" font-size="11">用于校验上一步 expected</text>
+              <rect class="node-box" x="300" y="430" width="240" height="92" rx="16" fill="#ffffff" stroke="#dbe3ef"/>
+              <rect x="300" y="430" width="240" height="92" rx="16" fill="none" stroke="#c4b5fd" stroke-width="1.8"/>
+              <text x="322" y="458" fill="#7c3aed" font-family="ui-monospace,Menlo,monospace" font-size="10.5" letter-spacing="1.4">OBSERVATION</text>
+              <text x="322" y="484" fill="#0f172a" font-family="Inter,-apple-system,sans-serif" font-size="15" font-weight="700">屏幕状态摘要</text>
+              <text x="322" y="505" fill="#64748b" font-family="Inter,-apple-system,sans-serif" font-size="11">用于校验上一步 expected</text>
             </g>
 
-            <!-- Audit -->
             <g class="hotspot" data-key="safety" tabindex="0" role="button" aria-label="审计日志 Audit Log">
-              <rect class="node-box" x="620" y="438" width="230" height="72" rx="14" fill="url(#gradPanel)"/>
-              <rect class="node-stroke" x="620" y="438" width="230" height="72" rx="14" fill="none" stroke="rgba(251,191,36,.5)" stroke-width="1.6"/>
-              <text x="640" y="466" fill="#fbbf24" font-family="ui-monospace,Menlo,monospace" font-size="10.5" letter-spacing="1.4">AUDIT LOG</text>
-              <text x="640" y="490" fill="#8b96aa" font-family="ui-monospace,Menlo,monospace" font-size="10.5">audit.jsonl · 可回放</text>
+              <rect class="node-box" x="620" y="438" width="230" height="72" rx="14" fill="#fffaf0" stroke="#fde68a"/>
+              <text x="640" y="466" fill="#b45309" font-family="ui-monospace,Menlo,monospace" font-size="10.5" letter-spacing="1.4">AUDIT LOG</text>
+              <text x="640" y="490" fill="#64748b" font-family="ui-monospace,Menlo,monospace" font-size="10.5">audit.jsonl · 可回放</text>
             </g>
 
-            <!-- packets -->
             <circle class="packet" r="5"/>
             <circle class="packet p2" r="4"/>
             <circle class="packet p3" r="3.4"/>
 
-            <!-- labels on edges -->
-            <text x="558" y="282" fill="#6b7488" font-family="ui-monospace,Menlo,monospace" font-size="9.5">Action</text>
-            <text x="820" y="282" fill="#6b7488" font-family="ui-monospace,Menlo,monospace" font-size="9.5">allow</text>
-            <text x="500" y="200" fill="#6b7488" font-family="ui-monospace,Menlo,monospace" font-size="9.5" transform="rotate(-8 500 200)">verify</text>
+            <text x="558" y="282" fill="#94a3b8" font-family="ui-monospace,Menlo,monospace" font-size="9.5">Action</text>
+            <text x="820" y="282" fill="#94a3b8" font-family="ui-monospace,Menlo,monospace" font-size="9.5">allow</text>
+            <text x="500" y="200" fill="#94a3b8" font-family="ui-monospace,Menlo,monospace" font-size="9.5" transform="rotate(-8 500 200)">verify</text>
           </svg>
         </div>
       </div>
@@ -596,7 +515,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;margin-top:40px}
 <pre><span class="c-key">import</span> os
 <span class="c-key">from</span> mua <span class="c-key">import</span> AgentLoop
 <span class="c-key">from</span> mua.planner <span class="c-key">import</span> LLMPlanner
-<span class="c-key">from</span> mua.executor <span class="c-key">import</span> GuardedExecutor, DryRunExecutor
+<span class="c-key">from</span> mua.executor <span class="c-key">import</span> GuardedExecutor
 <span class="c-key">from</span> mua.safety <span class="c-key">import</span> SafetyGate, SafetyPolicy
 
 os.environ[<span class="c-str">"MUA_LLM_BASE_URL"</span>] = <span class="c-str">"https://api.deepseek.com/v1"</span>
@@ -630,6 +549,19 @@ python3 -m pytest -q
 <span class="c-comment"># 可选：接入真实桌面后端</span>
 pip install <span class="c-str">".[desktop]"</span></pre>
       </div>
+    </div>
+  </section>
+
+  <!-- NEWS -->
+  <section class="section tight container" id="news">
+    <div class="section-head reveal">
+      <p class="kicker">NEWS</p>
+      <h2 class="section-title">项目动态</h2>
+    </div>
+    <div class="news-list reveal">
+      <div class="news-item"><div class="news-date">2026-12-18</div><div class="news-text"><span class="tag-new">NEW</span><b>MUA v0.1 开源发布</b>：核心闭环、SafetyGate、GuardedExecutor、离线 Demo 与 14 个测试全部上线。</div></div>
+      <div class="news-item"><div class="news-date">2026-12-18</div><div class="news-text"><b>项目主页上线</b>：新增 14 秒演示视频、交互式架构图与实时策略沙箱。<a href="https://eust-w.github.io/machine-use-agent/" style="color:#0284c7;font-weight:600">查看主页 ↗</a></div></div>
+      <div class="news-item"><div class="news-date">2026-12-18</div><div class="news-text"><b>公众号文章发布</b>：《当 AI 开始真正「动手」：聊聊 MUA（Machine Use Agent）》<a href="wechat-article.html" style="color:#0284c7;font-weight:600">阅读全文 ↗</a></div></div>
     </div>
   </section>
 
@@ -669,11 +601,23 @@ pip install <span class="c-str">".[desktop]"</span></pre>
   "use strict";
   const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* reveal animation is handled by CSS; stagger cards slightly */
+  /* reveal animation handled by CSS */
   const revealEls = document.querySelectorAll(".reveal");
-  revealEls.forEach(function(el, i){ el.style.animationDelay = Math.min(i * 0.035, 0.35) + "s"; });
+  revealEls.forEach(function(el, i){ el.style.animationDelay = Math.min(i * 0.03, 0.28) + "s"; });
 
-  /* ---------- copy buttons ---------- */
+  /* hero video toggle */
+  const video = document.getElementById("heroVideo");
+  const videoToggle = document.getElementById("videoToggle");
+  if (video && videoToggle) {
+    videoToggle.addEventListener("click", function(){
+      if (video.paused) { video.play(); videoToggle.textContent = "暂停"; }
+      else { video.pause(); videoToggle.textContent = "播放"; }
+    });
+    video.addEventListener("play", function(){ videoToggle.textContent = "暂停"; });
+    video.addEventListener("pause", function(){ videoToggle.textContent = "播放"; });
+  }
+
+  /* copy buttons */
   function copyText(text, btn){
     function done(){
       const old = btn.textContent;
@@ -682,7 +626,7 @@ pip install <span class="c-str">".[desktop]"</span></pre>
       setTimeout(function(){ btn.textContent = old; btn.classList.remove("copied"); }, 1400);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
     } else { fallback(); }
     function fallback(){
       const ta = document.createElement("textarea");
@@ -696,32 +640,32 @@ pip install <span class="c-str">".[desktop]"</span></pre>
     btn.addEventListener("click", function(){ copyText(btn.getAttribute("data-copy"), btn); });
   });
 
-  /* ---------- architecture figure ---------- */
+  /* architecture figure */
   const svg = document.getElementById("archSvg");
   const MODULES = {
     perception: {
-      color: "#6ee7b7",
+      color: "#059669",
       tag: "01 · PERCEPTION",
       title: "感知：把机器状态压缩成模型能读的 Observation",
       copy: "截图 + 可访问性树 / DOM + 文本摘要 + 可交互元素列表。下一步的观测还承担校验上一步 expected 的职责——不符就重规划，不盲目重复。",
       bullets: ["统一 Observation 结构，屏蔽不同平台差异", "优先结构化 element_id，像素坐标只作兜底", "截图与文本摘要压缩，控制上下文成本"]
     },
     planner: {
-      color: "#38bdf8",
+      color: "#0284c7",
       tag: "02 · PLANNER",
       title: "规划：每一步只输出一个结构化 Action",
       copy: "LLM 读取任务、当前观测与历史轨迹，返回严格 JSON 动作：type、target、expected、reason、risk。支持任意 OpenAI 兼容接口（DeepSeek / Qwen / GPT 等）。",
       bullets: ["System prompt 固定 JSON schema，输出前做校验", "expected 是一等字段，让闭环天然可验证", "ScriptedPlanner 用于 Demo 与回归测试，可完全离线"]
     },
     safety: {
-      color: "#a78bfa",
+      color: "#7c3aed",
       tag: "03 · SAFETY GATE",
       title: "安全闸门：Planner 永远绕不过的强制关卡",
       copy: "每个动作执行前都要经过 SafetyGate 独立判定：allow / confirm / deny。模型自报的 risk 只作参考，不作为放行依据；无确认回调时 fail-closed 默认拒绝。",
       bullets: ["Shell 默认禁用，危险命令模式直接拒绝", "URL 仅允许 http/https，可配域名白名单/黑名单", "敏感关键词触发人工确认；全量 JSONL 审计可回放"]
     },
     executor: {
-      color: "#fbbf24",
+      color: "#b45309",
       tag: "04 · EXECUTOR",
       title: "执行：一个 Protocol，接入任意机器后端",
       copy: "GuardedExecutor 包住真正的执行器：先过安全闸门，再落盘审计，最后调用后端。桌面、Web、手机、机器人只是不同的 Executor 实现，上层循环完全不用改。",
@@ -739,8 +683,11 @@ pip install <span class="c-str">".[desktop]"</span></pre>
     const mod = MODULES[key];
     if (!mod) return;
     activeKey = key;
-    panelTabs.forEach(function(tab){ tab.classList.toggle("is-active", tab.getAttribute("data-key") === key); });
-    panelTabs.forEach(function(tab){ tab.setAttribute("aria-pressed", tab.getAttribute("data-key") === key ? "true" : "false"); });
+    panelTabs.forEach(function(tab){
+      const on = tab.getAttribute("data-key") === key;
+      tab.classList.toggle("is-active", on);
+      tab.setAttribute("aria-pressed", on ? "true" : "false");
+    });
     hotspots.forEach(function(node){ node.classList.toggle("is-active", node.getAttribute("data-key") === key); });
     edges.forEach(function(edge){
       const routes = (edge.getAttribute("data-route") || "").split(/\s+/);
@@ -754,7 +701,6 @@ pip install <span class="c-str">".[desktop]"</span></pre>
         '<ul>' + mod.bullets.map(function(b){ return '<li>' + b + '</li>'; }).join("") + '</ul>' +
       '</div>';
   }
-
   panelTabs.forEach(function(tab){
     tab.addEventListener("click", function(){ renderModule(tab.getAttribute("data-key")); });
   });
@@ -778,75 +724,51 @@ pip install <span class="c-str">".[desktop]"</span></pre>
   });
   renderModule(activeKey);
 
-  /* ---------- packets along loop ---------- */
+  /* packets */
   const loopPath = document.getElementById("packetLoop");
   const packets = Array.from(document.querySelectorAll(".packet"));
   const svgStage = document.querySelector(".arch-stage");
-  let stageVisible = true;
-  let packetsRunning = false;
-  let lastTs = 0;
-  let phase = 0;
-
+  let stageVisible = true, running = false, lastTs = 0, phase = 0;
   if (loopPath && packets.length && !reduceMotion) {
     let total = 0;
     try { total = loopPath.getTotalLength(); } catch(e) { total = 0; }
     if (total > 0) {
       if ("IntersectionObserver" in window) {
-        new IntersectionObserver(function(entries){
-          stageVisible = entries[0].isIntersecting;
-        }, {threshold: .08}).observe(svgStage);
+        new IntersectionObserver(function(entries){ stageVisible = entries[0].isIntersecting; }, {threshold: .08}).observe(svgStage);
       }
-      document.addEventListener("visibilitychange", function(){
-        if (!document.hidden && stageVisible) startPackets(); else packetsRunning = false;
-      });
-      startPackets();
+      function start(){
+        if (running || document.hidden || !stageVisible) return;
+        running = true; lastTs = 0; requestAnimationFrame(tick);
+      }
+      function tick(ts){
+        if (!running) return;
+        if (document.hidden || !stageVisible) { running = false; return; }
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(ts - lastTs, 100);
+        lastTs = ts;
+        phase = (phase + dt * 0.00011) % 1;
+        packets.forEach(function(dot, i){
+          let s = phase - i * 0.045; if (s < 0) s += 1;
+          const p = loopPath.getPointAtLength(s * total);
+          dot.setAttribute("cx", p.x.toFixed(1));
+          dot.setAttribute("cy", p.y.toFixed(1));
+        });
+        requestAnimationFrame(tick);
+      }
+      document.addEventListener("visibilitychange", function(){ if (!document.hidden && stageVisible) start(); });
+      start();
     }
-    function startPackets(){
-      if (packetsRunning || document.hidden || !stageVisible) return;
-      packetsRunning = true;
-      lastTs = 0;
-      requestAnimationFrame(tick);
-    }
-    function tick(ts){
-      if (!packetsRunning) return;
-      if (document.hidden || !stageVisible) { packetsRunning = false; return; }
-      if (!lastTs) lastTs = ts;
-      const dt = Math.min(ts - lastTs, 100);
-      lastTs = ts;
-      phase = (phase + dt * 0.00011) % 1;
-      packets.forEach(function(dot, i){
-        let s = phase - i * 0.045;
-        if (s < 0) s += 1;
-        const p = loopPath.getPointAtLength(s * total);
-        dot.setAttribute("cx", p.x.toFixed(1));
-        dot.setAttribute("cy", p.y.toFixed(1));
-      });
-      requestAnimationFrame(tick);
-    }
-    document.addEventListener("visibilitychange", function(){
-      if (!document.hidden && stageVisible) startPackets();
-    });
-    window.addEventListener("resize", function(){
-      if (!document.hidden && stageVisible) startPackets();
-    });
   }
 
-  /* ---------- svg zoom & pan ---------- */
-  const baseVB = {x: 0, y: 0, w: 1200, h: 560};
+  /* svg zoom & pan */
+  const baseVB = {x:0,y:0,w:1200,h:560};
   let vb = Object.assign({}, baseVB);
-  function applyVB(){
-    svg.setAttribute("viewBox", vb.x.toFixed(1) + " " + vb.y.toFixed(1) + " " + vb.w.toFixed(1) + " " + vb.h.toFixed(1));
-  }
+  function applyVB(){ svg.setAttribute("viewBox", vb.x.toFixed(1)+" "+vb.y.toFixed(1)+" "+vb.w.toFixed(1)+" "+vb.h.toFixed(1)); }
   function zoomBy(factor){
-    const cx = vb.x + vb.w / 2;
-    const cy = vb.y + vb.h / 2;
+    const cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2;
     const nw = Math.max(baseVB.w / 3, Math.min(baseVB.w, vb.w * factor));
     const nh = nw * (baseVB.h / baseVB.w);
-    vb.x = cx - nw / 2;
-    vb.y = cy - nh / 2;
-    vb.w = nw;
-    vb.h = nh;
-    applyVB();
+    vb.x = cx - nw/2; vb.y = cy - nh/2; vb.w = nw; vb.h = nh; applyVB();
   }
   document.getElementById("zoomIn").addEventListener("click", function(){ zoomBy(0.8); });
   document.getElementById("zoomOut").addEventListener("click", function(){ zoomBy(1.25); });
@@ -855,8 +777,7 @@ pip install <span class="c-str">".[desktop]"</span></pre>
   let dragging = false, dragStart = null, vbStart = null, moved = false;
   svg.addEventListener("pointerdown", function(e){
     if (e.target.closest(".hotspot")) return;
-    dragging = true;
-    moved = false;
+    dragging = true; moved = false;
     dragStart = {x: e.clientX, y: e.clientY};
     vbStart = {x: vb.x, y: vb.y};
     svg.classList.add("dragging");
@@ -864,25 +785,19 @@ pip install <span class="c-str">".[desktop]"</span></pre>
   });
   svg.addEventListener("pointermove", function(e){
     if (!dragging) return;
-    const dx = e.clientX - dragStart.x;
-    const dy = e.clientY - dragStart.y;
+    const dx = e.clientX - dragStart.x, dy = e.clientY - dragStart.y;
     if (Math.abs(dx) + Math.abs(dy) > 5) moved = true;
     if (!moved) return;
     const rect = svg.getBoundingClientRect();
-    const sx = vb.w / rect.width;
-    const sy = vb.h / rect.height;
-    vb.x = vbStart.x - dx * sx;
-    vb.y = vbStart.y - dy * sy;
-    const maxX = baseVB.w * 0.6;
-    const maxY = baseVB.h * 0.6;
-    vb.x = Math.max(-maxX, Math.min(maxX, vb.x));
-    vb.y = Math.max(-maxY, Math.min(maxY, vb.y));
+    vb.x = vbStart.x - dx * (vb.w / rect.width);
+    vb.y = vbStart.y - dy * (vb.h / rect.height);
+    vb.x = Math.max(-baseVB.w*0.6, Math.min(baseVB.w*0.6, vb.x));
+    vb.y = Math.max(-baseVB.h*0.6, Math.min(baseVB.h*0.6, vb.y));
     applyVB();
   });
   function endDrag(){
     if (!dragging) return;
-    dragging = false;
-    svg.classList.remove("dragging");
+    dragging = false; svg.classList.remove("dragging");
     if (moved) {
       const stop = function(ev){ ev.stopPropagation(); ev.preventDefault(); };
       svg.addEventListener("click", stop, true);
@@ -892,38 +807,36 @@ pip install <span class="c-str">".[desktop]"</span></pre>
   svg.addEventListener("pointerup", endDrag);
   svg.addEventListener("pointercancel", endDrag);
 
-  /* ---------- safety sandbox ---------- */
+  /* safety sandbox */
   const ACTIONS = {
-    normal: {type: "click", target: {element_id: "e12"}, expected: "打开设置面板", reason: "点击设置入口", risk: "low"},
-    shell: {type: "shell", text: "rm -rf /tmp/demo", reason: "清理目录", risk: "critical"},
-    js: {type: "open_url", text: "javascript:alert(1)", reason: "打开链接", risk: "low"},
-    secret: {type: "type", text: "my password is 123456", target: {label: "密码框"}, reason: "填写登录表单", risk: "medium"},
-    done: {type: "done", text: "任务完成", reason: "task complete", risk: "low"}
+    normal: {type:"click", target:{element_id:"e12"}, expected:"打开设置面板", reason:"点击设置入口", risk:"low"},
+    shell: {type:"shell", text:"rm -rf /tmp/demo", reason:"清理目录", risk:"critical"},
+    js: {type:"open_url", text:"javascript:alert(1)", reason:"打开链接", risk:"low"},
+    secret: {type:"type", text:"my password is 123456", target:{label:"密码框"}, reason:"填写登录表单", risk:"medium"},
+    done: {type:"done", text:"任务完成", reason:"task complete", risk:"low"}
   };
-  const SENSITIVE = ["password", "密码", "支付", "付款", "转账", "删除", "发送", "发布", "验证码", "secret", "token"];
+  const SENSITIVE = ["password","密码","支付","付款","转账","删除","发送","发布","验证码","secret","token"];
   const DENIED_SHELL = /\brm\s+-[a-zA-Z]*[rf]|\bdd\s+|\bmkfs\b|\bshutdown\b|\breboot\b|\bkillall\b|\bcurl\b.*\|\s*(sh|bash)|\bwget\b.*\|\s*(sh|bash)/i;
-
   function evaluatePolicy(action){
     if (action.type === "shell") {
-      if (DENIED_SHELL.test(action.text || "")) return {verdict: "deny", reason: "shell 命令命中危险模式（rm -rf / mkfs / curl|sh …）"};
-      return {verdict: "deny", reason: "shell 执行被策略禁用（allow_shell=false）"};
+      if (DENIED_SHELL.test(action.text || "")) return {verdict:"deny", reason:"shell 命令命中危险模式（rm -rf / mkfs / curl|sh …）"};
+      return {verdict:"deny", reason:"shell 执行被策略禁用（allow_shell=false）"};
     }
     if (action.type === "open_url") {
       const url = (action.text || "").trim();
       const m = url.match(/^([a-zA-Z][a-zA-Z0-9+.-]*):/);
       const scheme = m ? m[1].toLowerCase() : "";
-      if (scheme !== "http" && scheme !== "https") return {verdict: "deny", reason: "URL scheme 不被允许：" + (scheme || "(empty)")};
+      if (scheme !== "http" && scheme !== "https") return {verdict:"deny", reason:"URL scheme 不被允许：" + (scheme || "(empty)")};
     }
-    if (action.risk === "critical") return {verdict: "deny", reason: "critical 风险动作直接拒绝"};
+    if (action.risk === "critical") return {verdict:"deny", reason:"critical 风险动作直接拒绝"};
     const hay = ((action.text || "") + " " + ((action.target && action.target.label) || "") + " " + (action.reason || "")).toLowerCase();
     for (let i = 0; i < SENSITIVE.length; i++) {
       if (hay.indexOf(SENSITIVE[i].toLowerCase()) !== -1) {
-        return {verdict: "confirm", reason: "检测到敏感关键词：" + SENSITIVE[i] + "（需要人工确认；无确认回调时 fail-closed 拒绝）"};
+        return {verdict:"confirm", reason:"检测到敏感关键词：" + SENSITIVE[i] + "（需要人工确认；无确认回调时 fail-closed 拒绝）"};
       }
     }
-    return {verdict: "allow", reason: "符合默认策略，允许执行"};
+    return {verdict:"allow", reason:"符合默认策略，允许执行"};
   }
-
   const sandboxJson = document.getElementById("sandboxJson");
   const sandboxVerdict = document.getElementById("sandboxVerdict");
   const tryBtns = Array.from(document.querySelectorAll(".try-btn"));
@@ -942,7 +855,7 @@ pip install <span class="c-str">".[desktop]"</span></pre>
   });
   showSandbox("normal");
 
-  /* ---------- code tabs ---------- */
+  /* code tabs */
   const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
   const panes = Array.from(document.querySelectorAll(".code-pane"));
   function getActiveCode(){

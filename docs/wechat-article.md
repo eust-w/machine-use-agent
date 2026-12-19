@@ -15,6 +15,8 @@
 
 开源地址：**https://github.com/eust-w/machine-use-agent**
 
+项目主页（含 14 秒演示视频与交互式架构图）：**https://eust-w.github.io/machine-use-agent/**
+
 ---
 
 ## 01 一句话说清 MUA 是什么
@@ -159,5 +161,7 @@ run = loop.run("打开官网，找到招聘页面并总结岗位")
 如果你也在做 Computer Use / GUI Agent / 设备自动化，欢迎来 GitHub 一起玩，提 Issue、PR，或者点个 Star 都行：
 
 **https://github.com/eust-w/machine-use-agent**
+
+项目主页：**https://eust-w.github.io/machine-use-agent/**
 
 让 AI 真正动手做事，而且做得安全、可审计、可扩展——这就是 MUA 想做的事。
